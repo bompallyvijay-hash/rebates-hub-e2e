@@ -37,7 +37,7 @@ It installs Node.js packages and the browser, then asks:
 1. which environment (qa, qa1, dev1, cte, cte1)
 2. your myPBM email and password. The password is not shown as you type, and it's saved only on this Mac in `.env.<env>`.
 3. an external (client) user, if you have one. Press Enter to skip.
-4. how to get the emailed code: **1** = you type it in Terminal (simplest), **2** = read from Gmail automatically
+4. how to get the emailed code: **1** = you type it into the browser (simplest), **2** = read from Gmail automatically
 5. whether to copy the Rx Navigator exports it finds in Downloads into `data/source`
 
 It ends with a check list. **"Ready."** means you can run. Any **✗** line says exactly what to fix. Run `bash setup.sh` again anytime to change settings or add another environment.
@@ -58,7 +58,7 @@ bash run.sh
   9) Check setup (doctor)
   0) Show expected values from the Excel (no browser)
 ```
-For your first run, choose **1** and watch the sign-in. When Terminal shows `Enter the OTP sent to …`, type the 6-digit code from the email and press Enter. Then run `bash run.sh` again and choose **3**. The sign-in is reused for 30 minutes, so later runs don't ask for a code.
+For your first run, choose **1** and watch the sign-in. When Terminal shows `TYPE THE 6-DIGIT CODE … INTO THE BROWSER`, type the code from the email into the browser's Verification Code box and click **Verify code**. The script then continues by itself. Then run `bash run.sh` again and choose **3**. The sign-in is reused for 30 minutes, so later runs don't ask for a code.
 
 ### If something goes wrong
 | You see | Do this |

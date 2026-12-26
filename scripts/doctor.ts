@@ -65,14 +65,14 @@ for (const role of ['INTERNAL', 'EXTERNAL'] as const) {
     continue;
   }
   ok(`${role.toLowerCase()} user: ${u}  (password set)`);
-  const url = role === 'INTERNAL' ? cfg.internalLoginUrl : cfg.externalLoginUrl;
+  const url = role === 'INTERNAL' ? cfg.internalLoginUrl : (envOptional('EXTERNAL_LOGIN_URL') || cfg.externalLoginUrl || cfg.internalLoginUrl);
   if (url.startsWith('TODO')) bad(`${role.toLowerCase()} login URL for ${envName} is still a placeholder`, `config/environments.ts → ${envName}: set ${role === 'INTERNAL' ? 'internalLoginUrl' : 'externalLoginUrl'} (same myPBM sign-in as internal users? use '${cfg.baseUrl}${cfg.dashboardPath}')`);
   else ok(`${role.toLowerCase()} login URL: ${url}`);
 }
 
 section('5. Verification code (OTP)');
 const provider = (envOptional('OTP_PROVIDER') || 'gmail-api').toLowerCase();
-if (provider === 'manual') ok('OTP_PROVIDER=manual – type the code in Terminal when asked');
+if (provider === 'manual') ok('OTP_PROVIDER=manual – you type the emailed code into the browser during sign-in');
 else if (provider === 'imap') {
   placeholder(envOptional('IMAP_USER')) || placeholder(envOptional('IMAP_APP_PASSWORD'))
     ? bad('OTP_PROVIDER=imap but IMAP_USER / IMAP_APP_PASSWORD are not set', 'create a Gmail App Password (myaccount.google.com/apppasswords) and fill both in, or use OTP_PROVIDER=manual')

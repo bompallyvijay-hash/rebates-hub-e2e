@@ -1,1 +1,29 @@
-node_modules
+# Installed packages
+node_modules/
+
+# Settings with users and passwords – never commit
+.env
+.env.*
+!.env.example
+.last-env
+
+# Saved sign-ins
+.auth/
+
+# Test output (regenerated on every run; screenshots show real client data)
+reports/
+test-results/
+playwright-report/
+blob-report/
+
+# Rx Navigator exports hold real client data – keep them on your machine only.
+# The one exception is the test workbook rebuilt from dashboard screenshots.
+data/source/*.xlsx
+!data/source/*SCREENSHOT-REBUILD*.xlsx
+
+# Playwright recordings (may contain typed passwords)
+recording-*.ts
+
+# Mac / editor
+.DS_Store
+.vscode/

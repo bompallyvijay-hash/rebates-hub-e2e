@@ -83,7 +83,7 @@ if [ "$WRITE" = yes ]; then
   EP=""
   if [ -n "$EU" ]; then while true; do EP=$(secret "Password (not shown):"); [ -n "$EP" ] && break; done; fi
   echo "  The verification code emailed at sign-in can be:"
-  echo "    1) typed by you in Terminal when asked (simplest)"
+  echo "    1) typed by you into the browser when it asks (simplest)"
   echo "    2) read from Gmail automatically (needs a Gmail App Password: myaccount.google.com/apppasswords)"
   OTP=$(ask "  Choose 1 or 2 [1]:")
   IMAPU=""; IMAPP=""; PROVIDER=manual
@@ -109,7 +109,7 @@ if [ "$WRITE" = yes ]; then
     echo "OTP_FROM=msonlineservicesteam@microsoftonline.com"
     echo "OTP_SUBJECT_CONTAINS='myPBM NonProd account email verification code'"
     echo "OTP_REGEX='Your code is:?\\s*(\\d{6})'"
-    echo "OTP_TIMEOUT_SECONDS=180"
+    echo "OTP_TIMEOUT_SECONDS=300"
   } > ".env.$ENVN"
   chmod 600 ".env.$ENVN"
   ok "saved .env.$ENVN"
@@ -117,21 +117,15 @@ else
   ok "keeping existing .env.$ENVN"
 fi
 
-# external users: login URL
+# external users: login URL (default = same myPBM sign-in as internal users)
 EU_SET=$(grep -E "^EXTERNAL_USERNAME=.+" ".env.$ENVN" | grep -vE "=(''|\"\"|CHANGE_ME)$" || true)
-UPPER=$(echo "$ENVN" | tr '[:lower:]' '[:upper:]')
-# replaces the placeholder in config/environments.ts (URL passed via env – safe for # / & characters)
-set_ext_url() { NEWURL="$1" PH="TODO_EXTERNAL_LOGIN_URL_$UPPER" node -e "
-  const fs=require('fs'); const f='config/environments.ts';
-  fs.writeFileSync(f, fs.readFileSync(f,'utf8').split(\"'\"+process.env.PH+\"'\").join(JSON.stringify(process.env.NEWURL).replace(/^\"|\"\$/g,\"'\")));"; }
-if [ -n "$EU_SET" ] && grep -q "TODO_EXTERNAL_LOGIN_URL_$UPPER" config/environments.ts; then
-  SAME=$(lower "$(ask "Do external users sign in on the same myPBM page as you (Email → Password → Get Code)? [Y/n]:")")
-  if [ "$SAME" != "n" ]; then
-    URL=$(node -e "require('ts-node').register({transpileOnly:true});console.log(require('./config/environments').ENVIRONMENTS['$ENVN'].internalLoginUrl)")
-    set_ext_url "$URL" && ok "external login URL set to the dashboard URL"
-  else
+if [ -n "$EU_SET" ] && [ "$WRITE" = yes ]; then
+  SAME=$(lower "$(ask "Do external users sign in on the same myPBM page as you (Email → Password → code)? [Y/n]:")")
+  if [ "$SAME" = "n" ]; then
     URL=$(ask "Paste the URL external users open:")
-    [ -n "$URL" ] && set_ext_url "$URL" && warn "set – that page may need its own locators (send screenshots)"
+    [ -n "$URL" ] && echo "EXTERNAL_LOGIN_URL=$(q "$URL")" >> ".env.$ENVN" && warn "saved – that page may need its own locators (send screenshots)"
+  else
+    ok "external users use the myPBM sign-in"
   fi
 fi
 

@@ -9,7 +9,7 @@ import { env, envNumber, envOptional } from '../utils/env';
  *
  *  OTP_PROVIDER=gmail-api  Gmail API with an OAuth refresh token (recommended, works with 2FA)
  *  OTP_PROVIDER=imap       IMAP with a Gmail App Password
- *  OTP_PROVIDER=manual     prompts in the terminal (local debugging only)
+ *  OTP_PROVIDER=manual     you type the code into the browser yourself (handled in login.ts)
  *
  * Only mails received AFTER `since` are considered, so an old code is never reused.
  * Mails can be narrowed with OTP_FROM and OTP_SUBJECT_CONTAINS; the code is taken

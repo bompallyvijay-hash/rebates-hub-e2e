@@ -59,9 +59,18 @@ test('a saved session opens the dashboard without signing in again (sessionStora
 
   // filters: custom dropdowns (Master client, Rebate ID) and native selects (month, quarters)
   await hub.applyFilters({ masterClient: 'CENTRAL STATES H&W FU', rebateIds: 'ALL', asOfMonth: 'Nov 2026', fromQuarter: 'Q1 2026', toQuarter: 'Q3 2026' });
-  await expect(page.locator('#mc')).toHaveText('CENTRAL STATES H&W FU');
-  await expect(page.locator('#rid')).toHaveText('All rebate IDs (6)');
+  await expect(page.locator('#mc')).toHaveValue('CENTRAL STATES H&W FU (1008822)');   // option text has the client number added
+  await expect(page.locator('#rid')).toHaveValue('All rebate IDs (6)');                // already all → left alone
+  await expect(page.locator('#asof')).toHaveValue('Nov 2026');
+  await expect(page.locator('#from')).toHaveValue('Q1 2026');
   await expect(page.locator('#to')).toHaveValue('Q3 2026');
+  expect(await hub.filterText('toQuarter')).toBe('Q3 2026');
+
+  // picking some rebate IDs: Select All clears the "all" selection, then each ID is clicked
+  await hub.applyFilters({ rebateIds: ['131054'] }, false);
+  expect(await page.evaluate(() => (window as unknown as { __state(): { selected: string[] } }).__state().selected)).toEqual(['131054']);
+  await hub.applyFilters({ rebateIds: 'ALL' });
+  await expect(page.locator('#rid')).toHaveValue('All rebate IDs (6)');
 
   // screenshot-based card locators read the right numbers
   const read = async (k: string) => parseDisplayValue(await hub.readText(k)).value;
@@ -79,7 +88,64 @@ test('a saved session opens the dashboard without signing in again (sessionStora
   expect(detail.find((r) => r['Quarter'] === 'Total')?.['Adjusted invoices']).toBe('$333,130,111.83');
   const vd = await hub.readViewData('invoicedTrend');
   expect(vd[0]['Total invoiced']).toBe('$108,104,829.22');
+
+  // tab, card button, canvas drill-down (2nd bar → 2026Q2) and Close
+  await hub.selectTab('invoiced');
+  await hub.drillIntoBar('invoicedTrend', 1);
+  await expect(page.locator('#drillTitle')).toHaveText('2026Q2 Invoiced');
+  await hub.drillBack();
+  await expect(page.locator('#drill')).toBeHidden();
+  await expect(page.locator(hub.selector('cards.collectedRebates.root'))).toBeVisible();
   await context.close();
+});
+
+test('a sign-in page it does not recognise is described (buttons, fields, screenshot) instead of a silent wait', async ({ page }) => {
+  process.env.AUTH_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'auth-'));
+  const saved = process.env.BASE_URL;
+  process.env.LOGIN_TIMEOUT_SECONDS = '20';
+  process.env.BASE_URL = mock.appOrigin;
+  const msgs: string[] = [];
+  // start on an unknown page by pointing the login URL at it
+  await page.goto(mock.b2cOrigin + '/b2c/unknown');
+  const orig = page.goto.bind(page);
+  page.goto = (async () => null) as typeof page.goto; // stay on the unknown page
+  await expect(login(page, 'internal', { otpProvider: fromMock, log: (m) => msgs.push(m) })).rejects.toThrow(/did not reach/);
+  page.goto = orig;
+  process.env.BASE_URL = saved;
+  process.env.LOGIN_TIMEOUT_SECONDS = '60';
+  const report = msgs.find((m) => m.includes('not recognised'))!;
+  expect(report).toContain('"Next step" #pick');
+  expect(report).toContain('"Account number" type=text #x');
+  expect(report).toMatch(/screenshot: .*signin-unrecognised/);
+});
+
+test('still signs in when the Sign In button cannot be recognised (types the email and presses Enter)', async ({ page }) => {
+  process.env.AUTH_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'auth-'));
+  await page.goto(mock.appOrigin + '/tuf-client-reporting-ui/');
+  await page.evaluate(() => { localStorage.setItem('btn', 'icon'); sessionStorage.clear(); });
+  const steps: string[] = [];
+  await login(page, 'internal', { otpProvider: fromMock, log: (m) => steps.push(m) });
+  expect(steps).toContain('email + password entered');
+  expect(steps[steps.length - 1]).toBe('signed in – dashboard is open');
+  await page.evaluate(() => localStorage.removeItem('btn'));
+});
+
+test('manual mode: waits while the person types the code into the browser, then continues', async ({ page }) => {
+  process.env.AUTH_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'auth-'));
+  process.env.OTP_PROVIDER = 'manual';
+  const steps: string[] = [];
+  const signIn = login(page, 'internal', { log: (m) => steps.push(m) });      // no otpProvider → manual
+  // the "person": waits for the code box, types the emailed code, clicks Verify code
+  const box = page.getByRole('textbox', { name: /verification code/i });
+  await box.waitFor({ state: 'visible', timeout: 30_000 });
+  await page.waitForTimeout(2500);
+  await box.fill(mock.lastCode()!);
+  await page.getByRole('button', { name: /verify code/i }).click();
+  await signIn;
+  delete process.env.OTP_PROVIDER;
+  expect(steps.some((m) => m.includes('TYPE THE 6-DIGIT CODE'))).toBe(true);
+  expect(steps).toContain('code accepted');
+  expect(steps[steps.length - 1]).toBe('signed in – dashboard is open');
 });
 
 test('a wrong code stops with the myPBM error message', async ({ page }) => {
