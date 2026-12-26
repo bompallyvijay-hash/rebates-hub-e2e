@@ -1,0 +1,64 @@
+import { defineConfig, devices, Project } from '@playwright/test';
+import { loadEnvFiles } from './src/utils/env';
+import { currentEnv } from './config/environments';
+
+import * as fs from 'fs';
+import * as path from 'path';
+
+loadEnvFiles();
+const env = currentEnv();
+
+// Say loudly when the environment has no settings file – otherwise every UI test is quietly skipped
+if (!fs.existsSync(path.join(__dirname, `.env.${env.name}`)) && !process.argv.includes('--project=unit') && !process.argv.includes('--list')) {
+  console.warn(`\n\x1b[33m⚠  No .env.${env.name} file – no users are configured, so sign-in and UI tests will be skipped.\n   Create it: npm run init:env -- ${env.name}   then check: TEST_ENV=${env.name} npm run doctor\x1b[0m\n`);
+}
+
+/** Default browser: Edge if installed (team standard), otherwise Chrome (typical on a Mac). */
+const defaultBrowser = process.platform === 'darwin' && !fs.existsSync('/Applications/Microsoft Edge.app') ? 'chrome' : 'msedge';
+
+/** BROWSERS=msedge,chromium  → one project per browser (default msedge, as used by the team). */
+const browserProjects: Project[] = (process.env.BROWSERS || defaultBrowser).split(',').map((b) => b.trim()).filter(Boolean).map((b) => ({
+  name: b,
+  dependencies: ['setup'],
+  testIgnore: [/unit\//, /setup\//],
+  use: {
+    ...devices['Desktop Chrome'],
+    channel: b === 'chromium' ? undefined : b,       // msedge | chrome use the installed browser
+    viewport: { width: 1600, height: 1000 },
+  },
+}));
+
+export default defineConfig({
+  testDir: './tests',
+  timeout: 5 * 60_000,
+  expect: { timeout: 15_000 },
+  fullyParallel: false,
+  workers: Number(process.env.WORKERS || 2),
+  retries: process.env.CI ? 1 : 0,
+  outputDir: 'test-results',
+  // Accessibility tests run only when asked: npm run test:a11y
+  grepInvert: process.env.INCLUDE_A11Y === 'true' ? undefined : /@a11y/,
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'reports/playwright', open: 'never' }],
+    ['junit', { outputFile: 'reports/junit/results.xml' }],
+    ['./src/reporters/business-reporter.ts', { outputDir: 'reports/business' }],
+  ],
+  use: {
+    baseURL: env.baseUrl,
+    headless: process.env.HEADLESS !== 'false',
+    ignoreHTTPSErrors: true,
+    acceptDownloads: true,
+    actionTimeout: 30_000,
+    navigationTimeout: 90_000,
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    // unit: offline self-tests (engine maths + sign-in flow against a local replica). LOCAL_CHROME_PATH lets them use an installed Chrome.
+    { name: 'unit', testDir: './tests/unit', use: { video: 'off', launchOptions: { executablePath: process.env.LOCAL_CHROME_PATH || undefined } } },
+    { name: 'setup', testDir: './tests/setup', testMatch: /.*\.setup\.ts/, use: { ...devices['Desktop Chrome'], channel: (process.env.BROWSERS || defaultBrowser).split(',')[0] === 'chromium' ? undefined : (process.env.BROWSERS || defaultBrowser).split(',')[0].trim() } },
+    ...browserProjects,
+  ],
+});

@@ -1,0 +1,90 @@
+# ===========================================================================
+#  TEST SCENARIOS – one entry = one dashboard selection compared with one
+#  source Excel. Add a scenario to cover a new client, period or environment.
+#
+#  envs:    environments this scenario runs in (qa, qa1, dev1, cte, cte1)
+#  user:    internal | external
+#  filters: exactly what the tester picks in the UI (option labels as shown)
+#  source:  the Rx Navigator export and how to filter its rows
+#     file:        file name in SOURCE_DATA_DIR (or an absolute path). Put {asOf} where the
+#                  month goes ("Central States {asOf} Rebates … .xlsx") and the file for
+#                  filters.asOfMonth is picked: Nov 2026 → "…Nov2026…", Oct 2026 → "…Oct2026…"
+#     fileMatch:   instead of file – any .xlsx whose name has this text and the month
+#     asOfMonth:   only if the source month differs from filters.asOfMonth (rare)
+#                  The month is also checked INSIDE the file (title rows) – a mismatch
+#                  fails the scenario instead of comparing against the wrong snapshot.
+#     rebateIds:   list of rebate IDs, or ALL
+#     fromQuarter / toQuarter: invoice quarters, format 2026Q2
+#  scopes:  which metric scopes to validate (card, quarter, rebateId)
+#  tags:    extra tags, e.g. '@smoke'
+# ===========================================================================
+scenarios:
+
+  - id: CS-2IDS-2026Q2Q3
+    name: Central States – 2 rebate IDs – Q2–Q3 2026
+    envs: [cte, cte1, qa1, qa]
+    user: internal
+    tags: ['@smoke']
+    filters:
+      masterClient: CENTRAL STATES H&W FU
+      rebateIds: ['107879', '131054']          # matched against option text, e.g. "131054 · CENTRAL STATES HEALTH…"
+      asOfMonth: Nov 2026
+      fromQuarter: Q2 2026
+      toQuarter: Q3 2026
+    source:
+      file: Central States {asOf} Rebates Distribution Summary by Rebate ID - Excel Format - Historical Data.xlsx
+      rebateIds: ['107879', '131054']
+      fromQuarter: 2026Q2
+      toQuarter: 2026Q3
+    scopes: [card, quarter, rebateId]
+
+  - id: CS-ALL-2026Q1Q3
+    name: Central States – all rebate IDs – Q1–Q3 2026
+    envs: [cte, cte1, qa1, qa]               # CTE screens for this selection were checked by hand on 20 Dec 2026
+    user: internal
+    filters:
+      masterClient: CENTRAL STATES H&W FU
+      rebateIds: ALL
+      asOfMonth: Nov 2026
+      fromQuarter: Q1 2026
+      toQuarter: Q3 2026
+    source:
+      file: Central States {asOf} Rebates Distribution Summary by Rebate ID - Excel Format - Historical Data.xlsx
+      rebateIds: ALL
+      fromQuarter: 2026Q1
+      toQuarter: 2026Q3
+    scopes: [card, quarter, rebateId]
+
+  - id: SHARP-ALL-2025Q4
+    name: Sharp Health Plan (internal pilot) – all rebate IDs – 2025Q4
+    envs: [cte, cte1]
+    user: internal
+    filters:
+      masterClient: SHARP HEALTH PLAN            # TODO confirm option label
+      rebateIds: ALL
+      asOfMonth: Nov 2026
+      fromQuarter: Q4 2025
+      toQuarter: Q4 2025
+    source:
+      file: Sharp {asOf} Rebates Distribution Summary by Rebate ID - Excel Format - Historical Data.xlsx  # TODO confirm file name
+      rebateIds: ALL
+      fromQuarter: 2025Q4
+      toQuarter: 2025Q4
+    scopes: [card, quarter, rebateId]
+
+  - id: CS-EXT-2026Q2Q3
+    name: Central States – external user – Q2–Q3 2026
+    envs: [cte, cte1]
+    user: external
+    filters:
+      masterClient: CENTRAL STATES H&W FU
+      rebateIds: ALL
+      asOfMonth: Nov 2026
+      fromQuarter: Q2 2026
+      toQuarter: Q3 2026
+    source:
+      file: Central States {asOf} Rebates Distribution Summary by Rebate ID - Excel Format - Historical Data.xlsx
+      rebateIds: ALL
+      fromQuarter: 2026Q2
+      toQuarter: 2026Q3
+    scopes: [card]

@@ -1,0 +1,2342 @@
+<testsuites id="" name="" tests="66" failures="8" skipped="17" errors="4" time="321.61861799999997">
+<testsuite name="unit/as-of.spec.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="unit" tests="6" failures="0" skipped="0" time="0.056" errors="0">
+<testcase name="As-of month @unit › reads the month in the usual spellings" classname="unit/as-of.spec.ts" time="0.003">
+</testcase>
+<testcase name="As-of month @unit › picks the file for the selected month ({asOf} pattern or client name)" classname="unit/as-of.spec.ts" time="0.004">
+</testcase>
+<testcase name="As-of month @unit › confirms the month from the file name and the title row, then filters by quarter" classname="unit/as-of.spec.ts" time="0.025">
+</testcase>
+<testcase name="As-of month @unit › flags a file whose contents are a different month than its name" classname="unit/as-of.spec.ts" time="0.01">
+</testcase>
+<testcase name="As-of month @unit › ignores the run date and collection period in the Rx Navigator title rows" classname="unit/as-of.spec.ts" time="0.007">
+</testcase>
+<testcase name="As-of month @unit › flags a configured file that is not the selected month" classname="unit/as-of.spec.ts" time="0.007">
+</testcase>
+</testsuite>
+<testsuite name="unit/engine.spec.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="unit" tests="19" failures="0" skipped="0" time="0.006" errors="0">
+<testcase name="Formula engine @unit › selection: quarters and rebate IDs" classname="unit/engine.spec.ts" time="0.001">
+</testcase>
+<testcase name="Formula engine @unit › card metrics equal hand-calculated values" classname="unit/engine.spec.ts" time="0.002">
+</testcase>
+<testcase name="Formula engine @unit › quarter metrics, including quarter-over-quarter and year-over-year" classname="unit/engine.spec.ts" time="0.001">
+</testcase>
+<testcase name="Formula engine @unit › rebate ID metrics" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Formula engine @unit › source integrity: all row checks and cross checks pass on a consistent file" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Formula engine @unit › every formula carries a readable working for the report" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Formula engine @unit › recorder turns row checks into report lines" classname="unit/engine.spec.ts" time="0.001">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses $53.3M" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses -$657K" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses ($584,308.43)" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses $24,956,221" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses 107%" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses 177.8%" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses 2" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses -$11.8K" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses $1.00M" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › parses —" classname="unit/engine.spec.ts" time="0">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › rounded card values pass when the exact value rounds to them" classname="unit/engine.spec.ts" time="0.001">
+</testcase>
+<testcase name="Dashboard value parsing and comparison @unit › real differences fail" classname="unit/engine.spec.ts" time="0">
+</testcase>
+</testsuite>
+<testsuite name="unit/login-flow.spec.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="unit" tests="4" failures="0" skipped="1" time="95.321" errors="1">
+<testcase name="OTP is read from the myPBM email body, not from colour codes in its HTML" classname="unit/login-flow.spec.ts" time="0">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="signs in through Email → Password → Get Code → Verify Code → Continue and saves the session" classname="unit/login-flow.spec.ts" time="4.622">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="a saved session opens the dashboard without signing in again (sessionStorage restored)" classname="unit/login-flow.spec.ts" time="90.699">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/login-flow-a-saved-session-d2ec1-in-sessionStorage-restored--unit/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/login-flow-a-saved-session-d2ec1-in-sessionStorage-restored--unit/error-context.md]]
+
+[[ATTACHMENT|../../test-results/login-flow-a-saved-session-d2ec1-in-sessionStorage-restored--unit/error-context.md]]
+
+[[ATTACHMENT|../../test-results/login-flow-a-saved-session-d2ec1-in-sessionStorage-restored--unit/trace.zip]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 30000ms exceeded." type="TimeoutError">
+<![CDATA[  [unit] › unit/login-flow.spec.ts:51:1 › a saved session opens the dashboard without signing in again (sessionStorage restored) 
+
+    TimeoutError: locator.click: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('role=textbox[name=/^\\s*master client\\s*$/i]').first()
+
+
+       at ../src/pages/RebateHubPage.ts:67
+
+      65 |     if (await this.isNativeSelect(trigger)) { await trigger.selectOption({ label: text }); return; }
+      66 |     if ((await trigger.inputValue().catch(() => '')).trim().toLowerCase().startsWith(text.toLowerCase())) return; // already chosen
+    > 67 |     await trigger.click();
+         |                   ^
+      68 |     const option = this.optionFor(`filters.${filter}.option`, text, false);
+      69 |     await option.click();
+      70 |     await this.closeList();
+        at RebateHubPage.pick (/Users/bompa/Downloads/rebates-hub-e2e/src/pages/RebateHubPage.ts:67:19)
+        at RebateHubPage.applyFilters (/Users/bompa/Downloads/rebates-hub-e2e/src/pages/RebateHubPage.ts:128:25)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/unit/login-flow.spec.ts:61:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/login-flow-a-saved-session-d2ec1-in-sessionStorage-restored--unit/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/login-flow-a-saved-session-d2ec1-in-sessionStorage-restored--unit/error-context.md
+
+    Error Context: ../test-results/login-flow-a-saved-session-d2ec1-in-sessionStorage-restored--unit/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/login-flow-a-saved-session-d2ec1-in-sessionStorage-restored--unit/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/login-flow-a-saved-session-d2ec1-in-sessionStorage-restored--unit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+<testcase name="a wrong code stops with the myPBM error message" classname="unit/login-flow.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="setup/auth.setup.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="setup" tests="2" failures="0" skipped="0" time="114.292" errors="0">
+<testcase name="Sign in – internal user (CTE)" classname="setup/auth.setup.ts" time="86.923">
+<system-out>
+<![CDATA[  [sign-in cte/internal] email entered
+  [sign-in cte/internal] email + password entered
+  [sign-in cte/internal] verification code requested for vijaybompally@gmail.com
+  [sign-in cte/internal] >>> TYPE THE 6-DIGIT CODE from the email to vijaybompally@gmail.com INTO THE BROWSER and click "Verify code" (waiting up to 3 min)
+  [sign-in cte/internal] code accepted
+  [sign-in cte/internal] email verified – continuing
+  [sign-in cte/internal] signed in – dashboard is open
+]]>
+</system-out>
+</testcase>
+<testcase name="Sign in – external user (CTE)" classname="setup/auth.setup.ts" time="27.369">
+<system-out>
+<![CDATA[  [sign-in cte/external] email entered
+  [sign-in cte/external] email + password entered
+  [sign-in cte/external] verification code requested for vijaybompally@gmail.com
+  [sign-in cte/external] >>> TYPE THE 6-DIGIT CODE from the email to vijaybompally@gmail.com INTO THE BROWSER and click "Verify code" (waiting up to 3 min)
+  [sign-in cte/external] code accepted
+  [sign-in cte/external] email verified – continuing
+  [sign-in cte/external] signed in – dashboard is open
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="data/dashboard-vs-source.spec.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="msedge" tests="14" failures="3" skipped="7" time="131.706" errors="1">
+<testcase name="Central States – 2 rebate IDs – Q2–Q3 2026 @data @smoke › Source Excel is internally consistent @data @smoke" classname="data/dashboard-vs-source.spec.ts" time="0.001">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Central States – 2 rebate IDs – Q2–Q3 2026 @data @smoke › Summary cards match the source @data @smoke" classname="data/dashboard-vs-source.spec.ts" time="67.909">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-ad10f-match-the-source-data-smoke-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-ad10f-match-the-source-data-smoke-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-ad10f-match-the-source-data-smoke-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-ad10f-match-the-source-data-smoke-msedge/trace.zip]]
+]]>
+</system-out>
+<failure message="Total invoiced: expected 55077237.56, dashboard showed $112M – Allowed ± $500,000.01" type="expect.toBe">
+<![CDATA[  [msedge] › data/dashboard-vs-source.spec.ts:54:7 › Central States – 2 rebate IDs – Q2–Q3 2026 @data @smoke › Summary cards match the source @data @smoke 
+
+    Error: Total invoiced: expected 55077237.56, dashboard showed $112M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Rebate IDs: expected 2, dashboard showed 4 – Allowed ± 1
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Net adjustments: expected -713578.71, dashboard showed -$2.26M – Allowed ± $5,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Average per quarter: expected 27538618.78, dashboard showed $85.8M – Allowed ± $50,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Total rebate guarantee (TRG): expected 48538328.59, dashboard showed $121M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Invoiced to guarantee ratio: expected 1.134716401655148, dashboard showed 100% – Allowed ± 0.50%
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Guarantee variance: expected 6538908.969999999, dashboard showed -$178K – Allowed ± $500.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Guarantee collection variance: expected -21137606.990000002, dashboard showed -$80.1M – Allowed ± $50,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Collected rebates: expected 27400721.6, dashboard showed $70.0M – Allowed ± $50,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: % of Invoiced: expected 0.49749629454727506, dashboard showed 53% – Allowed ± 0.50%
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: % of Guaranteed: expected 0.5645172051854536, dashboard showed 53% – Allowed ± 0.50%
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Remaining rebates: expected 27676515.96, dashboard showed $79.9M – Allowed ± $50,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Paid rebates: expected 48548593.31, dashboard showed $136M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: % Collected (Paid ÷ Collected): expected 1.7717998094619523, dashboard showed 187.2% – Allowed ± 0.05%
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Due, not yet distributed: expected 14207.84, dashboard showed $76.7K – Allowed ± $50.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Total invoiced: expected 55077237.56, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Net adjustments: expected -713578.71, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Original invoices: expected 55790816.27, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Total rebate guarantee (TRG): expected 48538328.59, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Collected rebates: expected 27400721.6, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Previously paid: expected 24698126.42, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: This payment: expected 23850466.89, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Paid rebates: expected 48548593.31, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Due, not yet distributed: expected 14207.84, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-C-ad10f-match-the-source-data-smoke-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-C-ad10f-match-the-source-data-smoke-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/data-dashboard-vs-source-C-ad10f-match-the-source-data-smoke-msedge/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-C-ad10f-match-the-source-data-smoke-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/data-dashboard-vs-source-C-ad10f-match-the-source-data-smoke-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Central States – 2 rebate IDs – Q2–Q3 2026 @data @smoke › Values by quarter match the source @data @smoke" classname="data/dashboard-vs-source.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Central States – 2 rebate IDs – Q2–Q3 2026 @data @smoke › Values by rebate ID match the source @data @smoke" classname="data/dashboard-vs-source.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Central States – all rebate IDs – Q1–Q3 2026 @data › Source Excel is internally consistent @data" classname="data/dashboard-vs-source.spec.ts" time="0.001">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Central States – all rebate IDs – Q1–Q3 2026 @data › Summary cards match the source @data" classname="data/dashboard-vs-source.spec.ts" time="32.343">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-f8422-cards-match-the-source-data-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-f8422-cards-match-the-source-data-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-f8422-cards-match-the-source-data-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-f8422-cards-match-the-source-data-msedge/trace.zip]]
+]]>
+</system-out>
+<failure message="Total invoiced: expected 333130111.83, dashboard showed $238M – Allowed ± $500,000.01" type="expect.toBe">
+<![CDATA[  [msedge] › data/dashboard-vs-source.spec.ts:54:7 › Central States – all rebate IDs – Q1–Q3 2026 @data › Summary cards match the source @data 
+
+    Error: Total invoiced: expected 333130111.83, dashboard showed $238M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Total rebate guarantee (TRG): expected 332125999.15, dashboard showed $251M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Collected rebates: expected 224815719.54, dashboard showed $176M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Paid rebates: expected 332173757.74, dashboard showed $269M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Total invoiced: expected 333130111.83, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Net adjustments: expected -5221207.99, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Original invoices: expected 338351319.82, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Total rebate guarantee (TRG): expected 332125999.15, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Collected rebates: expected 224815719.54, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Previously paid: expected 223319781.28, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: This payment: expected 108853976.46, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Paid rebates: expected 332173757.74, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Due, not yet distributed: expected 746200.76, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-C-f8422-cards-match-the-source-data-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-C-f8422-cards-match-the-source-data-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/data-dashboard-vs-source-C-f8422-cards-match-the-source-data-msedge/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-C-f8422-cards-match-the-source-data-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/data-dashboard-vs-source-C-f8422-cards-match-the-source-data-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Central States – all rebate IDs – Q1–Q3 2026 @data › Values by quarter match the source @data" classname="data/dashboard-vs-source.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Central States – all rebate IDs – Q1–Q3 2026 @data › Values by rebate ID match the source @data" classname="data/dashboard-vs-source.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Sharp Health Plan (internal pilot) – all rebate IDs – 2025Q4 @data › Source Excel is internally consistent @data" classname="data/dashboard-vs-source.spec.ts" time="0">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-S-0cfda--internally-consistent-data-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-S-0cfda--internally-consistent-data-msedge/trace.zip]]
+]]>
+</system-out>
+<error message="No source Excel for as-of Nov 2026 in /Users/bompa/Downloads/rebates-hub-e2e/data/source matching &quot;Sharp {asOf} Rebates Distribution Summary by Rebate ID - Excel Format - Historical Data.xlsx&quot;. Put the Rx Navigator export for Nov 2026 there (its name must contain e.g. &quot;nov2026&quot;)." type="Error">
+<![CDATA[  [msedge] › data/dashboard-vs-source.spec.ts:41:5 › Sharp Health Plan (internal pilot) – all rebate IDs – 2025Q4 @data › Source Excel is internally consistent @data 
+
+    Error: No source Excel for as-of Nov 2026 in /Users/bompa/Downloads/rebates-hub-e2e/data/source matching "Sharp {asOf} Rebates Distribution Summary by Rebate ID - Excel Format - Historical Data.xlsx". Put the Rx Navigator export for Nov 2026 there (its name must contain e.g. "nov2026").
+
+       at ../src/engine/as-of.ts:87
+
+      85 |   }
+      86 |   if (!candidates.length) {
+    > 87 |     throw new Error(`No source Excel for as-of ${formatAsOf(asOf)} in ${dir}` +
+         |           ^
+      88 |       `${source.file ? ` matching "${source.file}"` : source.fileMatch ? ` containing "${source.fileMatch}"` : ''}. ` +
+      89 |       `Put the Rx Navigator export for ${formatAsOf(asOf)} there (its name must contain e.g. "${fileTokens(asOf)[0]}").`);
+      90 |   }
+        at resolveSourceForAsOf (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/as-of.ts:87:11)
+        at loadScenarioSource (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/scenario-source.ts:29:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:36:19
+
+    Error Context: ../test-results/data-dashboard-vs-source-S-0cfda--internally-consistent-data-msedge/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-S-0cfda--internally-consistent-data-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/data-dashboard-vs-source-S-0cfda--internally-consistent-data-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+<testcase name="Sharp Health Plan (internal pilot) – all rebate IDs – 2025Q4 @data › Summary cards match the source @data" classname="data/dashboard-vs-source.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Sharp Health Plan (internal pilot) – all rebate IDs – 2025Q4 @data › Values by quarter match the source @data" classname="data/dashboard-vs-source.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Sharp Health Plan (internal pilot) – all rebate IDs – 2025Q4 @data › Values by rebate ID match the source @data" classname="data/dashboard-vs-source.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Central States – external user – Q2–Q3 2026 @data › Source Excel is internally consistent @data" classname="data/dashboard-vs-source.spec.ts" time="0.001">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Central States – external user – Q2–Q3 2026 @data › Summary cards match the source @data" classname="data/dashboard-vs-source.spec.ts" time="31.451">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-7a9d4-cards-match-the-source-data-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-7a9d4-cards-match-the-source-data-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-7a9d4-cards-match-the-source-data-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/data-dashboard-vs-source-C-7a9d4-cards-match-the-source-data-msedge/trace.zip]]
+]]>
+</system-out>
+<failure message="Total invoiced: expected 225025282.61, dashboard showed $100M – Allowed ± $500,000.01" type="expect.toBe">
+<![CDATA[  [msedge] › data/dashboard-vs-source.spec.ts:54:7 › Central States – external user – Q2–Q3 2026 @data › Summary cards match the source @data 
+
+    Error: Total invoiced: expected 225025282.61, dashboard showed $100M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Total rebate guarantee (TRG): expected 221793647.48, dashboard showed $119M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Collected rebates: expected 119904974.28, dashboard showed $69M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Paid rebates: expected 221840551.7, dashboard showed $142M – Allowed ± $500,000.01
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:65:16)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Total invoiced: expected 225025282.61, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Net adjustments: expected -2915419.45, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Original invoices: expected 227940702.06, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Total rebate guarantee (TRG): expected 221793647.48, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Collected rebates: expected 119904974.28, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Previously paid: expected 112856946.35, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: This payment: expected 108983605.35, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Paid rebates: expected 221840551.7, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    Error: Due, not yet distributed: expected 64922.04, dashboard showed undefined – Row or column not found on the dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.original (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:21:21)
+        at validateScope (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/data-validator.ts:60:18)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/data/dashboard-vs-source.spec.ts:71:9
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-C-7a9d4-cards-match-the-source-data-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-C-7a9d4-cards-match-the-source-data-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/data-dashboard-vs-source-C-7a9d4-cards-match-the-source-data-msedge/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/data-dashboard-vs-source-C-7a9d4-cards-match-the-source-data-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/data-dashboard-vs-source-C-7a9d4-cards-match-the-source-data-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="functional/export.spec.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="msedge" tests="3" failures="0" skipped="3" time="1.422" errors="0">
+<testcase name="Export @functional › Export to PDF downloads a valid file" classname="functional/export.spec.ts">
+<properties>
+<property name="skip" value="Not configured – locators needed: exportMenu.pdf">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Export @functional › Export to PowerPoint contains the dashboard values shown on screen" classname="functional/export.spec.ts">
+<properties>
+<property name="skip" value="Not configured – locators needed: exportMenu.ppt">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Export @functional › Export follows the selected quarters" classname="functional/export.spec.ts">
+<properties>
+<property name="skip" value="Not configured – locators needed: exportMenu.pdf">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="functional/filters.spec.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="msedge" tests="7" failures="2" skipped="2" time="173.444" errors="2">
+<testcase name="Filters @functional › Dashboard loads with all four summary cards populated @smoke" classname="functional/filters.spec.ts" time="40.411">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/functional-filters-Filters-ac0bb-mmary-cards-populated-smoke-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-ac0bb-mmary-cards-populated-smoke-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-ac0bb-mmary-cards-populated-smoke-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-ac0bb-mmary-cards-populated-smoke-msedge/trace.zip]]
+]]>
+</system-out>
+<error message="locator.waitFor: Timeout 30000ms exceeded." type="TimeoutError">
+<![CDATA[  [msedge] › functional/filters.spec.ts:13:3 › Filters @functional › Dashboard loads with all four summary cards populated @smoke 
+
+    TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('xpath=(//*[normalize-space(text())="Total invoiced"])[1]/following::*[starts-with(normalize-space(text()),"$") or starts-with(normalize-space(text()),"-$")][1]').first() to be visible
+
+
+       at ../src/pages/BasePage.ts:42
+
+      40 |   protected async textOf(key: string, within?: Locator): Promise<string> {
+      41 |     const el = this.loc(key, undefined, within).first();
+    > 42 |     await el.waitFor({ state: 'visible' });
+         |              ^
+      43 |     return (await el.innerText()).trim();
+      44 |   }
+      45 |
+        at RebateHubPage.textOf (/Users/bompa/Downloads/rebates-hub-e2e/src/pages/BasePage.ts:42:14)
+        at RebateHubPage.readText (/Users/bompa/Downloads/rebates-hub-e2e/src/pages/RebateHubPage.ts:155:69)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/filters.spec.ts:17:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-ac0bb-mmary-cards-populated-smoke-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-ac0bb-mmary-cards-populated-smoke-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/functional-filters-Filters-ac0bb-mmary-cards-populated-smoke-msedge/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-ac0bb-mmary-cards-populated-smoke-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/functional-filters-Filters-ac0bb-mmary-cards-populated-smoke-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+<testcase name="Filters @functional › Values change only after Apply is clicked" classname="functional/filters.spec.ts" time="50.175">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/functional-filters-Filters-d5a22-only-after-Apply-is-clicked-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-d5a22-only-after-Apply-is-clicked-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-d5a22-only-after-Apply-is-clicked-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-d5a22-only-after-Apply-is-clicked-msedge/trace.zip]]
+]]>
+</system-out>
+<failure message="Changing a filter without Apply leaves the data unchanged: expected $28M, dashboard showed $118M" type="expect.toBe">
+<![CDATA[  [msedge] › functional/filters.spec.ts:24:3 › Filters @functional › Values change only after Apply is clicked 
+
+    Error: Changing a filter without Apply leaves the data unchanged: expected $28M, dashboard showed $118M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/filters.spec.ts:31:12
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-d5a22-only-after-Apply-is-clicked-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-d5a22-only-after-Apply-is-clicked-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/functional-filters-Filters-d5a22-only-after-Apply-is-clicked-msedge/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-d5a22-only-after-Apply-is-clicked-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/functional-filters-Filters-d5a22-only-after-Apply-is-clicked-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Filters @functional › Clear resets every filter to its default" classname="functional/filters.spec.ts" time="54.354">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/functional-filters-Filters-af450-every-filter-to-its-default-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-af450-every-filter-to-its-default-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-af450-every-filter-to-its-default-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-af450-every-filter-to-its-default-msedge/trace.zip]]
+]]>
+</system-out>
+<error message="locator.click: Timeout 30000ms exceeded." type="TimeoutError">
+<![CDATA[  [msedge] › functional/filters.spec.ts:43:3 › Filters @functional › Clear resets every filter to its default 
+
+    TimeoutError: locator.click: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('role=button[name="Clear"s]').first()
+
+
+       at ../src/pages/RebateHubPage.ts:143
+
+      141 |
+      142 |   async clear(): Promise<void> {
+    > 143 |     await this.loc('filters.clear').first().click();
+          |                                             ^
+      144 |     await this.waitForIdle();
+      145 |   }
+      146 |
+        at RebateHubPage.clear (/Users/bompa/Downloads/rebates-hub-e2e/src/pages/RebateHubPage.ts:143:45)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/filters.spec.ts:50:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-af450-every-filter-to-its-default-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-af450-every-filter-to-its-default-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/functional-filters-Filters-af450-every-filter-to-its-default-msedge/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-af450-every-filter-to-its-default-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/functional-filters-Filters-af450-every-filter-to-its-default-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</error>
+</testcase>
+<testcase name="Filters @functional › From quarter later than To quarter is blocked or flagged" classname="functional/filters.spec.ts">
+<properties>
+<property name="skip" value="Not configured – locators needed: filters.validationMessage">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Filters @functional › &quot;Data as of&quot; label follows the As-of month filter" classname="functional/filters.spec.ts" time="14.789">
+</testcase>
+<testcase name="Filters @functional › Charts show only the selected quarters" classname="functional/filters.spec.ts" time="12.922">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/functional-filters-Filters-faeea--only-the-selected-quarters-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-faeea--only-the-selected-quarters-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-faeea--only-the-selected-quarters-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/functional-filters-Filters-faeea--only-the-selected-quarters-msedge/trace.zip]]
+]]>
+</system-out>
+<failure message="No quarter outside the selected range in Invoiced trend: expected 2026Q2–2026Q3, dashboard showed $86,433,057.84, $85,261,397.92" type="expect.toBe">
+<![CDATA[  [msedge] › functional/filters.spec.ts:76:3 › Filters @functional › Charts show only the selected quarters 
+
+    Error: No quarter outside the selected range in Invoiced trend: expected 2026Q2–2026Q3, dashboard showed $86,433,057.84, $85,261,397.92
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/filters.spec.ts:85:12
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-faeea--only-the-selected-quarters-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-faeea--only-the-selected-quarters-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/functional-filters-Filters-faeea--only-the-selected-quarters-msedge/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/functional-filters-Filters-faeea--only-the-selected-quarters-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/functional-filters-Filters-faeea--only-the-selected-quarters-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Filters @functional › Quarter with no data shows the designed empty state" classname="functional/filters.spec.ts">
+<properties>
+<property name="skip" value="Not configured – locators needed: shell.emptyState">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="functional/navigation.spec.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="msedge" tests="4" failures="2" skipped="1" time="37.454" errors="0">
+<testcase name="Tabs, charts and drill-down @functional › Every tab loads and the summary cards are identical on all tabs @smoke" classname="functional/navigation.spec.ts" time="14.108">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/functional-navigation-Tabs-6784b-identical-on-all-tabs-smoke-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/functional-navigation-Tabs-6784b-identical-on-all-tabs-smoke-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/functional-navigation-Tabs-6784b-identical-on-all-tabs-smoke-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/functional-navigation-Tabs-6784b-identical-on-all-tabs-smoke-msedge/trace.zip]]
+]]>
+</system-out>
+<failure message="totalInvoiced card unchanged on overview tab: expected $68M, dashboard showed $77M" type="expect.toBe">
+<![CDATA[  [msedge] › functional/navigation.spec.ts:17:3 › Tabs, charts and drill-down @functional › Every tab loads and the summary cards are identical on all tabs @smoke 
+
+    Error: totalInvoiced card unchanged on overview tab: expected $68M, dashboard showed $77M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: totalRebateGuarantee card unchanged on overview tab: expected $68M, dashboard showed $77M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: collectedRebates card unchanged on overview tab: expected $36.1M, dashboard showed $41.0M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: paidRebates card unchanged on overview tab: expected $68M, dashboard showed $77M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: totalInvoiced card unchanged on invoiced tab: expected $68M, dashboard showed $66M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: totalRebateGuarantee card unchanged on invoiced tab: expected $68M, dashboard showed $66M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: collectedRebates card unchanged on invoiced tab: expected $36.1M, dashboard showed $35.3M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: paidRebates card unchanged on invoiced tab: expected $68M, dashboard showed $71M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: totalInvoiced card unchanged on rebateGuarantee tab: expected $68M, dashboard showed $91M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: totalRebateGuarantee card unchanged on rebateGuarantee tab: expected $68M, dashboard showed $91M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: collectedRebates card unchanged on rebateGuarantee tab: expected $36.1M, dashboard showed $48.7M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: paidRebates card unchanged on rebateGuarantee tab: expected $68M, dashboard showed $91M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: totalInvoiced card unchanged on collected tab: expected $68M, dashboard showed $40M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: totalRebateGuarantee card unchanged on collected tab: expected $68M, dashboard showed $40M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: collectedRebates card unchanged on collected tab: expected $36.1M, dashboard showed $21.3M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: paidRebates card unchanged on collected tab: expected $68M, dashboard showed $40M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: totalInvoiced card unchanged on paid tab: expected $68M, dashboard showed $46M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: totalRebateGuarantee card unchanged on paid tab: expected $68M, dashboard showed $46M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: collectedRebates card unchanged on paid tab: expected $36.1M, dashboard showed $24.3M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    Error: paidRebates card unchanged on paid tab: expected $68M, dashboard showed $46M
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at forEach (/Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:42)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:25:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/functional-navigation-Tabs-6784b-identical-on-all-tabs-smoke-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/functional-navigation-Tabs-6784b-identical-on-all-tabs-smoke-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/functional-navigation-Tabs-6784b-identical-on-all-tabs-smoke-msedge/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/functional-navigation-Tabs-6784b-identical-on-all-tabs-smoke-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/functional-navigation-Tabs-6784b-identical-on-all-tabs-smoke-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Tabs, charts and drill-down @functional › Charts render with the agreed title and legend, without overlapping labels" classname="functional/navigation.spec.ts" time="15.085">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/functional-navigation-Tabs-f076a--without-overlapping-labels-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/functional-navigation-Tabs-f076a--without-overlapping-labels-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/functional-navigation-Tabs-f076a--without-overlapping-labels-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/functional-navigation-Tabs-f076a--without-overlapping-labels-msedge/trace.zip]]
+]]>
+</system-out>
+<failure message="Invoiced vs collected by quarter is displayed: expected undefined, dashboard showed undefined" type="expect.toBe">
+<![CDATA[  [msedge] › functional/navigation.spec.ts:31:3 › Tabs, charts and drill-down @functional › Charts render with the agreed title and legend, without overlapping labels 
+
+    Error: Invoiced vs collected by quarter is displayed: expected undefined, dashboard showed undefined
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:45:14
+
+    Error: Distributions by invoice quarter is displayed: expected undefined, dashboard showed undefined
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/functional/navigation.spec.ts:45:14
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/functional-navigation-Tabs-f076a--without-overlapping-labels-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/functional-navigation-Tabs-f076a--without-overlapping-labels-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/functional-navigation-Tabs-f076a--without-overlapping-labels-msedge/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/functional-navigation-Tabs-f076a--without-overlapping-labels-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/functional-navigation-Tabs-f076a--without-overlapping-labels-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Tabs, charts and drill-down @functional › Drill-down opens, its totals add up, and Back keeps the filters" classname="functional/navigation.spec.ts">
+<properties>
+<property name="skip" value="Not configured – locators needed: chartParts.bars, drill.amountDue, drill.earlierPayments, drill.thisPayment, drill.undistributed">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Tabs, charts and drill-down @functional › Give feedback opens" classname="functional/navigation.spec.ts" time="7.799">
+</testcase>
+</testsuite>
+<testsuite name="performance/performance.spec.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="msedge" tests="2" failures="0" skipped="1" time="25.412" errors="0">
+<testcase name="Performance against SLA @perf › Dashboard load, filter apply and tab switch" classname="performance/performance.spec.ts" time="25.141">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="Performance against SLA @perf › Drill-down and export" classname="performance/performance.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+<property name="skip" value="Not configured – locators needed: chartParts.bars, exportMenu.pdf">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="security/external-user.spec.ts" timestamp="2026-12-26T21:19:10.979Z" hostname="msedge" tests="5" failures="1" skipped="2" time="23.161" errors="0">
+<testcase name="External user access @security › External user sees only their own client in the Master client filter" classname="security/external-user.spec.ts" time="11.046">
+</testcase>
+<testcase name="External user access @security › External user cannot open other myInsights pages" classname="security/external-user.spec.ts" time="6.754">
+</testcase>
+<testcase name="External user access @security › API refuses data for another client (parameter tampering)" classname="security/external-user.spec.ts">
+<properties>
+<property name="skip" value="Set OTHER_CLIENT_ID and CLIENT_ID_PARAM in .env to run this test">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="External user access @security › Logout ends the session" classname="security/external-user.spec.ts">
+<properties>
+<property name="skip" value="Not configured – locators needed: login.userMenu, login.logout">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="Unauthenticated access @security › Dashboard URL without a session redirects to sign-in" classname="security/external-user.spec.ts" time="4.84">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../test-results/security-external-user-Una-93fce-ession-redirects-to-sign-in-msedge/test-failed-1.png]]
+
+[[ATTACHMENT|../../test-results/security-external-user-Una-93fce-ession-redirects-to-sign-in-msedge/video.webm]]
+
+[[ATTACHMENT|../../test-results/security-external-user-Una-93fce-ession-redirects-to-sign-in-msedge/error-context.md]]
+
+[[ATTACHMENT|../../test-results/security-external-user-Una-93fce-ession-redirects-to-sign-in-msedge/trace.zip]]
+]]>
+</system-out>
+<failure message="No dashboard without signing in: expected undefined, dashboard showed https://cte.myinsights.mypbm.caremark.com/tuf-client-reporting-ui/#/rebate-dashboard" type="expect.toBe">
+<![CDATA[  [msedge] › security/external-user.spec.ts:72:3 › Unauthenticated access @security › Dashboard URL without a session redirects to sign-in 
+
+    Error: No dashboard without signing in: expected undefined, dashboard showed https://cte.myinsights.mypbm.caremark.com/tuf-client-reporting-ui/#/rebate-dashboard
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "passed"
+    Received: "failed"
+
+       at ../src/engine/validation-recorder.ts:38
+
+      36 |     this.checks.push(c);
+      37 |     if (c.status === 'failed') {
+    > 38 |       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');
+         |                                                                                                                                                                                          ^
+      39 |     }
+      40 |     return c;
+      41 |   }
+        at ValidationRecorder.record (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:38:186)
+        at ValidationRecorder.assert (/Users/bompa/Downloads/rebates-hub-e2e/src/engine/validation-recorder.ts:45:10)
+        at /Users/bompa/Downloads/rebates-hub-e2e/tests/security/external-user.spec.ts:76:12
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../test-results/security-external-user-Una-93fce-ession-redirects-to-sign-in-msedge/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../test-results/security-external-user-Una-93fce-ession-redirects-to-sign-in-msedge/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../test-results/security-external-user-Una-93fce-ession-redirects-to-sign-in-msedge/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/security-external-user-Una-93fce-ession-redirects-to-sign-in-msedge/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/security-external-user-Una-93fce-ession-redirects-to-sign-in-msedge/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+</testsuite>
+</testsuites>

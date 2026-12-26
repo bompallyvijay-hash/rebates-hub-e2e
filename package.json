@@ -1,0 +1,52 @@
+{
+  "name": "rebates-hub-e2e",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript framework for the myInsights Rebates Hub (Rebate Executive Dashboard): functional, data-validation (Excel-driven formulas), security and performance tests with a business-ready report.",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/require-install.js && playwright test",
+    "doctor": "node scripts/require-install.js && ts-node scripts/doctor.ts",
+    "init:env": "node scripts/require-install.js && ts-node scripts/init-env.ts",
+    "signin": "node scripts/require-install.js && cross-env FORCE_LOGIN=true HEADLESS=false playwright test --project=setup",
+    "test:qa": "node scripts/require-install.js && cross-env TEST_ENV=qa playwright test",
+    "test:qa1": "node scripts/require-install.js && cross-env TEST_ENV=qa1 playwright test",
+    "test:dev1": "node scripts/require-install.js && cross-env TEST_ENV=dev1 playwright test",
+    "test:cte": "node scripts/require-install.js && cross-env TEST_ENV=cte playwright test",
+    "test:cte1": "node scripts/require-install.js && cross-env TEST_ENV=cte1 playwright test",
+    "test:smoke": "node scripts/require-install.js && playwright test --grep @smoke",
+    "test:data": "node scripts/require-install.js && playwright test --grep @data",
+    "test:functional": "node scripts/require-install.js && playwright test --grep @functional",
+    "test:security": "node scripts/require-install.js && playwright test --grep @security",
+    "test:perf": "node scripts/require-install.js && playwright test --grep @perf",
+    "test:a11y": "node scripts/require-install.js && cross-env INCLUDE_A11Y=true playwright test --grep @a11y",
+    "test:unit": "node scripts/require-install.js && playwright test --project=unit",
+    "expected": "node scripts/require-install.js && ts-node scripts/print-expected.ts",
+    "gmail:token": "node scripts/require-install.js && ts-node scripts/gmail-token.ts",
+    "report": "node scripts/require-install.js && playwright show-report reports/playwright",
+    "report:business": "node scripts/require-install.js && ts-node scripts/open-business-report.ts",
+    "typecheck": "node scripts/require-install.js && tsc --noEmit",
+    "sample": "node scripts/require-install.js && ts-node scripts/print-expected.ts --sample",
+    "setup": "bash setup.sh",
+    "menu": "bash run.sh"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "expr-eval": "^2.0.2",
+    "googleapis": "^144.0.0",
+    "imapflow": "^1.0.164",
+    "js-yaml": "^4.1.0",
+    "mailparser": "^3.7.1",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.49.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/mailparser": "^3.4.5",
+    "@types/node": "^22.10.0",
+    "cross-env": "^7.0.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2"
+  }
+}

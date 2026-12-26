@@ -1,0 +1,65 @@
+# ---------------------------------------------------------------------------
+# Where each value lives in the Rx Navigator "Rebate Distribution Summary" Excel.
+#
+# Each source is one worksheet. Columns are found by HEADER TEXT first
+# (case-insensitive regular expression), then by column LETTER as a fallback,
+# so the file still works if Rx Navigator adds or moves a column.
+#
+#   header:      regex matched against the header cell text
+#   occurrence:  1 = first matching header, 2 = second (e.g. the two "Share" columns)
+#   letter:      Excel column letter used if no header matches
+#   type:        number | text | percent   (percent cells like "100%" become 1.0)
+#
+# Add a new column here, then use its key in config/formulas.yaml.
+# ---------------------------------------------------------------------------
+sources:
+  reportSummary:
+    sheet: Report Summary
+    headerRowMarker: '^Rebate ID$'     # the header row is the first row containing this
+    columns:
+      rebateId:           { header: '^Rebate ID$',            letter: A, type: text }
+      clientName:         { header: '^Client Name$',          letter: B, type: text }
+      company:            { header: '^Company$',              letter: C, type: text }
+      vendor:             { header: '^Vendor$',               letter: E, type: text }
+      invQtr:             { header: '^Inv Qtr$',              letter: F, type: text }
+      origInvoice:        { header: '^Orig(inal)? Invoice',   letter: G, type: number }
+      adjustment:         { header: '^Adjustment',            letter: J, type: number }
+      adjustedInvoice:    { header: '^Adjusted Invoice',      letter: K, type: number }
+      invoiceShare:       { header: '^Share',  occurrence: 1, letter: L, type: percent }
+      clientInvoice:      { header: '^Invoice',               letter: M, type: number }
+      collectedToDate:    { header: 'to Date',                letter: N, type: number }   # TODO confirm full header text
+      collectionShare:    { header: '^Share',  occurrence: 2, letter: O, type: percent }
+      collection:         { header: '^Collection',            letter: P, type: number }
+      guarantee:          { header: '^Guarantee',             letter: Q, type: number }
+      rebateCredit:       { header: '^Rebate Credit',         letter: R, type: number }
+      totalGuarantee:     { header: '^Total Guarantee',       letter: S, type: number }
+      amountDue:          { header: '^Amount Due',            letter: T, type: number }
+      priorDistribution:  { header: '^Prior Distribution',    letter: U, type: number }
+      distribution:       { header: '^Distribution',          letter: V, type: number }
+      undistributed:      { header: '^Undistributed',         letter: W, type: number }
+
+  guaranteeSummary:
+    sheet: Guarantee Summary
+    headerRowMarker: '^Rebate ID$'
+    columns:
+      rebateId:        { header: '^Rebate ID$',        letter: A, type: text }
+      clientName:      { header: '^Client Name$',      letter: B, type: text }
+      invQtr:          { header: '^Inv Qtr$',          letter: F, type: text }
+      poolType:        { header: '^Type$',             letter: G, type: text }   # used for Guarantee by category
+      basis:           { header: '^Basis$',            letter: H, type: text }
+      rate:            { header: '^rate$',             letter: J, type: number }
+      tier:            { header: '^Tier$',             letter: K, type: text }
+      count:           { header: '^(Rx|Claim)? ?Count|^#',  letter: M, type: number }  # TODO confirm header
+      guarantee:       { header: '^Guarantee',         letter: N, type: number }
+      rebateCredit:    { header: '^Rebate Credit',     letter: O, type: number }
+      totalGuarantee:  { header: '^Total Guarantee',   letter: P, type: number }
+
+# How a scenario's rebate IDs and quarters are matched in every source
+filterColumns:
+  rebateId: rebateId
+  quarter: invQtr
+  client: clientName
+  # Only if ONE workbook holds several monthly snapshots: map a column with the
+  # snapshot month (add it under reportSummary.columns first), e.g.
+  #   asOfMonth: reportAsOf
+  # Rows from other months are then left out before any formula runs.

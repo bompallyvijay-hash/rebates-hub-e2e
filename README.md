@@ -1,0 +1,277 @@
+# Rebates Hub – Test Automation Framework
+
+Playwright + TypeScript framework for the **myInsights Rebates Hub (Rebate Executive Dashboard)**.
+
+It signs in with the emailed one-time passcode, compares every dashboard value with the **Rx Navigator Excel export** using formulas you can edit, runs the functional, security and performance scenarios from the test strategy, and produces a **business-ready report** (HTML dashboard and Excel workbook).
+
+| What | Where |
+|---|---|
+| Environments (qa, qa1, dev1, cte, cte1) | `config/environments.ts` |
+| Formulas: what each dashboard value should be | `config/formulas.yaml` |
+| Where each value is in the Excel export | `config/column-mapping.yaml` |
+| Test scenarios (client, filters, source file, env) | `config/scenarios.yaml` |
+| Agreed UI text from Figma (titles, legends) | `config/ui-expectations.yaml` |
+| Locators (**fill these in**) | `src/locators/rebate-hub.locators.ts` |
+| Credentials and OTP mailbox | `.env.<env>` (written by `bash setup.sh`) |
+| Business report | `reports/business/index.html` and `.xlsx` |
+
+**New here? Follow section 1: `bash setup.sh`, then `bash run.sh`.**
+
+---
+
+## 1. Quick start (Mac) – 4 steps, no commands to remember
+
+**Step 1 – Unzip** `rebates-hub-e2e.zip` (double-click it in Finder). Keep any Excel exports handy.
+
+**Step 2 – Open Terminal in the project folder.** Either:
+- In VS Code: **File → Open Folder…** → choose `rebates-hub-e2e`, then **Terminal → New Terminal**, or
+- In Finder: right-click the `rebates-hub-e2e` folder → **New Terminal at Folder**.
+
+The Terminal prompt should end with `rebates-hub-e2e %`.
+
+**Step 3 – Run the setup (once, about 5 minutes):**
+```
+bash setup.sh
+```
+It installs Node.js packages and the browser, then asks:
+1. which environment (qa, qa1, dev1, cte, cte1)
+2. your myPBM email and password. The password is not shown as you type, and it's saved only on this Mac in `.env.<env>`.
+3. an external (client) user, if you have one. Press Enter to skip.
+4. how to get the emailed code: **1** = you type it in Terminal (simplest), **2** = read from Gmail automatically
+5. whether to copy the Rx Navigator exports it finds in Downloads into `data/source`
+
+It ends with a check list. **"Ready."** means you can run. Any **✗** line says exactly what to fix. Run `bash setup.sh` again anytime to change settings or add another environment.
+
+**Step 4 – Run tests from the menu:**
+```
+bash run.sh
+```
+```
+  1) Sign in – internal user   (browser opens; type the emailed code here if asked)
+  2) Sign in – external user
+  3) Run ALL tests
+  4) Data checks only (dashboard values vs Excel)
+  5) External-user tests only
+  6) Smoke tests (quick)
+  7) Run one scenario (pick from a list)
+  8) Open the business report of the last run
+  9) Check setup (doctor)
+  0) Show expected values from the Excel (no browser)
+```
+For your first run, choose **1** and watch the sign-in. When Terminal shows `Enter the OTP sent to …`, type the 6-digit code from the email and press Enter. Then run `bash run.sh` again and choose **3**. The sign-in is reused for 30 minutes, so later runs don't ask for a code.
+
+### If something goes wrong
+| You see | Do this |
+|---|---|
+| `The test packages are not installed in this folder yet` | `bash setup.sh` (needed again after every fresh unzip) |
+| `Setup has not been run in this folder yet` | `bash setup.sh` |
+| `No such file or directory: setup.sh` | Terminal isn't in the project folder; redo step 2 |
+| Tests show as **skipped** | `bash run.sh` → **9** (it says which setting is missing) |
+| `no Excel yet` / `No source Excel for as-of …` | drag the Rx Navigator export into the `data/source` folder (Finder) |
+| `The saved session has expired` | `bash run.sh` → **1** |
+| `npm install failed` | the company network may need its npm registry: ask a developer for the URL, run `npm config set registry <URL>`, then `bash setup.sh` |
+
+Everything in sections 2 onwards is optional detail for people changing the framework (formulas, scenarios, locators, CI).
+
+## 2. Running tests
+
+```bash
+npm run test:qa1                     # everything for QA1
+npm run test:cte -- --grep @smoke    # smoke set on CTE
+TEST_ENV=cte npm run test:data       # data validation only
+TEST_ENV=qa  npm run test:functional
+TEST_ENV=cte npm run test:security   # needs the external user
+TEST_ENV=cte npm run test:perf
+TEST_ENV=cte npm run test:a11y       # accessibility (out of scope for the Dec-15 pilot)
+HEADLESS=false npm run test:qa1      # watch the browser
+BROWSERS=msedge,chromium npm run test:cte   # several browsers
+```
+
+On Windows PowerShell, set variables like this: `$env:TEST_ENV="cte"; npx playwright test`.
+
+| Tag | Covers |
+|---|---|
+| `@smoke` | Quick health check: dashboard loads, cards consistent across tabs, one data scenario |
+| `@data` | Dashboard vs Rx Navigator Excel (cards, per quarter, per rebate ID, source integrity) |
+| `@functional` | Filters, Apply/Clear, tabs, charts, drill-down, export, empty state |
+| `@security` | External-user isolation, forbidden pages, API tampering, logout, no-session access |
+| `@perf` | Load/apply/drill/export timings vs the SLA in `.env` |
+| `@a11y` | WCAG 2.1 AA scan (axe) |
+
+### Reports
+
+After every run:
+
+- **`reports/business/index.html`** is for business and stakeholders. It shows an overall verdict, KPI tiles, pass-rate donut, results by area, data accuracy per scenario, an *Issues to review* table (expected vs dashboard, difference, formula with the real numbers) and every check, searchable and filterable. It's a single file, so you can email it or print it to PDF (failed tests open automatically when printing).
+- **`reports/business/Rebates-Hub-Test-Results.xlsx`** has Summary, *Value checks* (every value with formula, expected, shown, result) and Tests sheets.
+- **`reports/playwright/`** is the standard Playwright report for engineers, with traces, videos and screenshots (`npm run report`).
+- **`reports/junit/results.xml`** is for CI.
+
+`npm run report:business` opens the business report. A sample made from synthetic data is in `docs/sample-business-report/`.
+
+Tests whose locators aren't filled in yet show as **Not run – not configured**, not as failures. Coverage grows as you add locators.
+
+---
+
+## 3. Sign-in and the Gmail OTP
+
+`tests/setup/auth.setup.ts` signs in once per user role and saves the session to `.auth/<env>-<role>.json` (cookies) and `.auth/<env>-<role>.session.json` (the app's sessionStorage, where the sign-in token may live). Sessions younger than `AUTH_REUSE_MINUTES` (default 30) are reused, so reruns don't trigger a new code. Set `FORCE_LOGIN=true` to sign in again. If a saved session has expired, tests stop with "The saved session has expired … run again with FORCE_LOGIN=true".
+
+**The myPBM sign-in (Azure AD B2C, `ngamypbmnonprod.b2clogin.com`)** – opening the dashboard redirects there:
+
+| Screen | What the framework does |
+|---|---|
+| Sign In – Email Address | types `INTERNAL_USERNAME`, clicks **Sign In** |
+| Sign In – Password | types `INTERNAL_PASSWORD`, clicks **Sign In** |
+| Verification Required | clicks **Get Code** and notes the time |
+| Verification Code | reads the code from Gmail, types it, clicks **Verify Code** (if no mail arrives it clicks **Get New Code** once) |
+| Email address verified | clicks **Continue** → myInsights → Rebates Hub |
+
+Each step looks at which screen is showing before acting, so it still works if a screen is skipped (e.g. no verification step) or email and password are on one page. A B2C error (wrong password, wrong code) stops the run with that message.
+
+**The code email** (seen 20 Dec 2026): from *Microsoft on behalf of myPBM NonProd* `<msonlineservicesteam@microsoftonline.com>`, subject *myPBM NonProd account email verification code*, body *Your code is: 557564*. The defaults in `.env.example` match this. The code goes to the sign-in email itself, so `OTP_MAILBOX` is only needed if that ever changes.
+
+Only mails received **after** the Get Code click are accepted and the newest one wins. That matters because Gmail groups all these mails into one conversation with the same subject, and an older code in the same thread is otherwise easy to pick up by mistake. `<style>` blocks are ignored, so colour codes such as `#990000` are never mistaken for a code.
+
+Choose how the code is read with `OTP_PROVIDER`:
+
+| Provider | When | Setup |
+|---|---|---|
+| `gmail-api` (recommended) | Any Gmail account, works with 2-Step Verification | Google Cloud project, enable Gmail API, OAuth client (Desktop app). Put `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` in `.env`, run `npm run gmail:token` once and paste the printed `GMAIL_REFRESH_TOKEN`. Read-only scope. |
+| `imap` | Simple setups | Gmail 2-Step Verification, create an **App Password**, set `IMAP_USER` / `IMAP_APP_PASSWORD`. |
+| `manual` | Debugging | Type the code in the terminal (`HEADLESS=false`). |
+
+**Offline self-test:** `npm run test:unit` also runs `tests/unit/login-flow.spec.ts`, which drives a local copy of these screens (and a mini dashboard) to prove the sign-in steps, session reuse, filters and the screenshot-based locators. No real account is used.
+
+Use test accounts in non-production environments only. Keep credentials in `.env.*` files or CI secrets, never in the code.
+
+## 4. Formulas – changing or adding what is validated
+
+Everything the data tests check is in **`config/formulas.yaml`**. No TypeScript changes are needed.
+
+```yaml
+  totalRebateGuarantee:
+    label: Total rebate guarantee (TRG)
+    area: Rebate Guarantee
+    expression: guaranteeGross + rebateCredit        # uses other metrics
+    format: currency
+    ui:
+      - { type: text,  locator: cards.totalRebateGuarantee.value }                          # the card
+      - { type: table, table: statementByQuarter, column: Amount due, row: Total, tab: paid }  # and the table total
+
+  guaranteeGross:
+    helper: true                                      # calculated, not shown in the UI
+    aggregate: { fn: sum, column: guarantee }         # column key from column-mapping.yaml
+```
+
+- **`aggregate`** computes from Excel rows. `fn` can be `sum`, `count`, `countDistinct`, `min`, `max` or `avg`. Add `source: guaranteeSummary` for the Guarantee Summary tab, and `where: { poolType: Retail }` to filter rows.
+- **`expression`** is any arithmetic on other metrics, plus `safeDiv(a,b)` (empty when b = 0), `round(x,n)`, `abs`, `min`, `max` and `cond ? a : b`.
+- **`scope`** is `card` (whole selection), `quarter` (each invoice quarter) or `rebateId` (each rebate ID). In quarter formulas, `prev_<metric>` is the previous quarter and `ly_<metric>` is the same quarter last year (used for QoQ and YoY).
+- **`ui`** lists one or more places where the dashboard shows the value: a `text` element, a `table` cell, or a chart's `viewData` table. Use `row: auto` for the quarter or rebate ID being checked.
+- **`tolerance`** is extra allowance. Rounded displays are handled automatically: `$53.3M` passes for any value that rounds to 53.3M, and `107%` passes for 106.5–107.5%.
+- **`rowChecks`** run on every source row before comparing (e.g. *Orig Invoice + Adjustment = Adjusted Invoice*), so a bad export is caught first.
+
+To check a formula change without a browser, run `npm run expected -- <scenario id>`. It prints every expected value together with its working, for example: `Σ clientInvoice [M (Invoice)] over 4 rows = 53,330,826.85`.
+
+If Rx Navigator renames or moves a column, update `config/column-mapping.yaml`. Columns are found by header text first and by column letter as a fallback.
+
+---
+
+## 5. Scenarios – adding a client, period or environment
+
+Add an entry to `config/scenarios.yaml`:
+
+```yaml
+  - id: SHARP-ALL-2025Q4
+    name: Sharp Health Plan – all rebate IDs – 2025Q4
+    envs: [cte, cte1]
+    user: internal                     # or external
+    filters: { masterClient: SHARP HEALTH PLAN, rebateIds: ALL, asOfMonth: Nov 2026, fromQuarter: Q4 2025, toQuarter: Q4 2025 }
+    source:  { file: Sharp ... Historical Data.xlsx, rebateIds: ALL, fromQuarter: 2025Q4, toQuarter: 2025Q4 }
+    scopes:  [card, quarter, rebateId]
+```
+
+Each scenario generates its own tests and its own row in the business report.
+
+---
+
+### How the Excel rows are chosen: as-of month, then quarters, then rebate IDs
+
+1. **As-of month → which file.** The dashboard's *As-of month* is a monthly snapshot ("Data as of Nov 2026"), and Rx Navigator exports one file per snapshot. Write `{asOf}` where the month goes in `source.file` and the file for `filters.asOfMonth` is picked automatically (Nov 2026 → `…Nov2026…`). Keep one export per month in `data/source`.
+2. **The month is proven, not assumed.** The month is read from the file name and from the title rows above the column headers. The report shows the result as the check *Source file is the selected as-of month*. If they disagree with the dashboard selection, the scenario fails with e.g. "Dashboard is set to Nov 2026 but file name says Oct 2026" and no values are compared against the wrong snapshot. If the file doesn't state its month, the check shows as *info*.
+3. **Dashboard side.** After Apply, *Data as of …* on the dashboard must show the selected month.
+4. **Quarters and rebate IDs → which rows.** Rows whose *Inv Qtr* (column F) is between `fromQuarter` and `toQuarter`, and whose Rebate ID is in `rebateIds`, are used. Previous-quarter and last-year rows are read separately for QoQ / YoY.
+5. **Several months in one workbook?** Map its as-of column as `filterColumns.asOfMonth` in `config/column-mapping.yaml`. Rows from other months are then left out first.
+
+`npm run expected -- <scenario id>` prints which file was picked, the as-of check result, and the quarters used.
+
+## 6. Locators
+
+**Already filled from the CTE screenshots (20 Dec 2026):** the whole sign-in, filter dropdowns (by their labels), tabs, the 4 KPI cards and all their values, all 11 chart panels and their "View data" tables, the 4 data tables, Apply and Export. They find elements by the text on screen (labels, titles, button names), so they work without test ids but will break if the wording changes. When you have the real elements, replace any of them.
+
+Dropdown options need no locator if the dropdown is a native `<select>` or uses standard `option` roles; otherwise fill `filters.*.option`.
+
+**Still TODO:** dropdown options (only if the default doesn't work), drill-down tiles, Export PDF / PPT options, pagination buttons, user menu / logout, external (Apigee) login, loading spinner, error and empty states.
+
+Open `src/locators/rebate-hub.locators.ts`. Every `TODO('…')` describes the element to target. You can use any Playwright selector, for example `[data-testid="…"]` (best; ask the developers to add these), `role=button[name="Apply"]`, `text=…` or `xpath=…`. Use `{text}` where an option label is injected at run time, e.g. `role=option[name="{text}"]`.
+
+Start with these, in order: `login.*`, `shell.dashboardReady`, `filters.*`, `cards.*`. With those in place, the smoke and card data tests run. Tables and charts unlock the per-quarter and per-rebate-ID checks.
+
+Chart values are read from each chart's **View data** table, which gives exact numbers without reading pixels. Only bar clicks, tooltips and label-overlap checks use the chart graphics.
+
+---
+
+## 7. Environments
+
+| Env | Base URL | Status |
+|---|---|---|
+| qa | https://pscr-web-qa.client.mypbm-np.caremark.com | confirm login URL |
+| qa1 | https://pscr-web-qa1.client.mypbm-np.caremark.com | confirm login URL |
+| dev1 | https://pscr-web-dev1.client.mypbm-np.caremark.com | **host is a guess – confirm** |
+| cte | https://cte.myinsights.mypbm.caremark.com | confirm login URL |
+| cte1 | https://cte1.myinsights.mypbm.caremark.com | **host is a guess – confirm** |
+
+External (Apigee) login URLs are `TODO` in `config/environments.ts`.
+
+---
+
+## 8. Project layout
+
+```
+config/            environments, formulas, column mapping, scenarios, UI expectations
+src/auth/          login flow + Gmail/IMAP OTP readers
+src/engine/        Excel reader, formula engine, data validator, scenario loader, check recorder
+src/pages/         RebateHubPage + DataTable / ChartPanel components, BasePage (locator lookup)
+src/locators/      all selectors (screenshot-based defaults + TODO placeholders)
+src/reporters/     business HTML + Excel reporter
+src/fixtures/      Playwright fixtures (role, hub, engine, checks)
+tests/setup/       sign-in once per role
+tests/data/        dashboard vs Excel (generated per scenario)
+tests/functional/  filters, navigation & drill-down, export, accessibility
+tests/security/    external user and session tests
+tests/performance/ SLA timings
+tests/unit/        offline self-tests of the framework
+scripts/           gmail-token, print-expected, open report
+```
+
+## 9. CI
+
+Store each `.env.<env>` value as a CI secret, then run:
+
+```bash
+npm ci && npx playwright install --with-deps msedge
+TEST_ENV=cte npx playwright test
+```
+
+Publish `reports/business/` (HTML and Excel) and `reports/junit/results.xml` as build artifacts.
+
+## 10. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| All UI tests show *No signed-in session* | Check credentials and OTP settings, then run `FORCE_LOGIN=true HEADLESS=false npx playwright test --project=setup` |
+| *Timed out waiting for OTP email* | Check `OTP_MAILBOX` / plus-address, `OTP_FROM`, `OTP_SUBJECT_CONTAINS`; try `OTP_PROVIDER=manual` to confirm the rest of the flow |
+| *Source Excel not found* | Put the file in `data/source/` or fix `file:` in `config/scenarios.yaml` |
+| *header … not found, using column X* warning | Update the header regex in `config/column-mapping.yaml` |
+| A value fails only by rounding | Check `format`/`tolerance` in `formulas.yaml`; the report shows the formula with the real numbers |
+| Test reported as *Not configured* | Fill in the listed locator keys |

@@ -1,0 +1,32 @@
+# Agreed UI text (from the approved Figma). Used by the functional/display tests.
+# Update when Figma changes.
+cards:
+  totalInvoiced: Total invoiced
+  totalRebateGuarantee: Total rebate guarantee
+  collectedRebates: Collected rebates
+  paidRebates: Paid rebates
+
+charts:
+  overviewByQuarter:          { tab: overview,        title: 'Invoiced, collected and guaranteed by quarter', legend: [Invoiced, Collected, Guarantee] }
+  invoicedTrend:              { tab: invoiced,        title: Invoiced trend,                     legend: [Total invoiced, Net adjustments] }
+  invoicedYoY:                { tab: invoiced,        title: Invoiced year over year by quarter }
+  top10ByRebateId:            { tab: invoiced,        title: Top 10 invoiced by rebate ID }
+  guaranteeVsCollected:       { tab: rebateGuarantee, title: Guarantee vs collected by quarter,  legend: [Collected, Rebate guarantee] }
+  guaranteeCollectionVariance: { tab: rebateGuarantee, title: Guarantee collection variance }
+  guaranteeByCategory:        { tab: rebateGuarantee, title: Guarantee by category,              legend: [Retail, Specialty, Other] }
+  invoicedVsCollected:        { tab: collected,       title: Invoiced vs collected by quarter,   legend: [Invoiced, Collected, '% collected'] }
+  stillToCollectByAge:        { tab: collected,       title: 'Still to collect, by age' }
+  distributionsByQuarter:     { tab: paid,            title: Distributions by invoice quarter }
+  runningStanding:            { tab: paid,            title: Running standing,                   legend: [Cumulative paid, Cumulative collected] }
+
+# Empty-state test: a quarter that has no data for the scenario client
+emptyStateSelection:
+  masterClient: CENTRAL STATES H&W FU
+  fromQuarter: Q1 2023        # TODO pick a quarter with no data
+  toQuarter: Q1 2023
+
+# Pages an external user must NOT be able to open (paths appended to baseUrl)
+externalForbiddenPaths:
+  - /tuf-client-reporting-ui/#/home            # TODO confirm
+  - /tuf-client-reporting-ui/#/reports         # TODO confirm
+  - /tuf-client-reporting-ui/#/settings        # TODO confirm

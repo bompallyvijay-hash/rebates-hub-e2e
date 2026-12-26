@@ -1,0 +1,476 @@
+# ===========================================================================
+#  FORMULAS – the single place where "what the dashboard should show" lives.
+#
+#  Edit or add metrics here; no TypeScript changes are needed.
+#
+#  Every metric has ONE of:
+#    aggregate:  { fn, column, source?, where? }   – computed from Excel rows
+#        fn:      sum | count | countDistinct | min | max | avg
+#        column:  a column key from config/column-mapping.yaml
+#        source:  reportSummary (default) | guaranteeSummary
+#        where:   { columnKey: value | [values] }  – extra row filter (optional)
+#    expression: "a + b / c"                         – uses other metric ids
+#        functions: safeDiv(a,b) (null when b = 0), abs, round(x,n), min, max,
+#                   ternary  cond ? x : y
+#
+#  scope:
+#    card     – one value for the whole selection           (default)
+#    quarter  – one value per invoice quarter in the selection
+#    rebateId – one value per rebate ID in the selection
+#  A quarter/rebateId expression may use metrics of the same scope, and
+#  card metrics with the prefix  card_  (e.g. card_totalInvoiced).
+#
+#  format:    currency | percent | count | ratio   (percent/ratio are fractions: 1.07 = 107%)
+#  tolerance: extra absolute tolerance on top of display rounding (default 0.01;
+#             for percent use a fraction, e.g. 0.0005 = 0.05 points)
+#  ui:        where to read the dashboard value (one or a list of bindings)
+#     { type: text,     locator: <key in src/locators/rebate-hub.locators.ts>, tab?: <tab> }
+#     { type: table,    table: <tables key>,  column: <UI header>, row: <row label | auto>, tab?: <tab> }
+#     { type: viewData, chart: <charts key>,  column: <UI header>, row: <row label | auto>, tab?: <tab> }
+#       row: auto  → the quarter (scope quarter) or rebate ID (scope rebateId) being checked
+#  helper: true  → computed but not compared to the UI
+#  enabled: false → skipped
+#  ref:       requirement / Mosaic definition id shown in the report
+# ===========================================================================
+
+metrics:
+
+  # ---------------- Total invoiced card ----------------
+  totalInvoiced:
+    label: Total invoiced
+    area: Invoiced
+    aggregate: { fn: sum, column: clientInvoice }
+    format: currency
+    ref: HDR-2.x / Total Invoiced
+    ui:
+      - { type: text, locator: cards.totalInvoiced.value }
+      - { type: table, table: invoicedDetail, column: Client share of invoices, row: Total, tab: invoiced }
+
+  rebateIdCount:
+    label: Rebate IDs
+    area: Invoiced
+    aggregate: { fn: countDistinct, column: rebateId }
+    format: count
+    tolerance: 0
+    ref: HDR-4.2
+    ui: { type: text, locator: cards.totalInvoiced.rebateIds }
+
+  netAdjustments:
+    label: Net adjustments
+    area: Invoiced
+    aggregate: { fn: sum, column: adjustment }
+    format: currency
+    ui:
+      - { type: text, locator: cards.totalInvoiced.netAdjustments }
+      - { type: table, table: invoicedDetail, column: Adjustments, row: Total, tab: invoiced }
+
+  originalInvoices:
+    label: Original invoices
+    area: Invoiced
+    aggregate: { fn: sum, column: origInvoice }
+    format: currency
+    ui: { type: table, table: invoicedDetail, column: Original, row: Total, tab: invoiced }
+
+  quarterCount:
+    label: Quarters in selection
+    helper: true
+    aggregate: { fn: countDistinct, column: invQtr }
+    format: count
+
+  averagePerQuarter:
+    label: Average per quarter
+    area: Invoiced
+    expression: safeDiv(totalInvoiced, quarterCount)
+    format: currency
+    ref: HDR-4.4
+    ui: { type: text, locator: cards.totalInvoiced.averagePerQuarter }
+
+  # ---------------- Total rebate guarantee card ----------------
+  guaranteeGross:
+    label: Guarantee before rebate credit
+    helper: true
+    aggregate: { fn: sum, column: guarantee }
+    format: currency
+
+  rebateCredit:
+    label: Rebate credit
+    helper: true
+    aggregate: { fn: sum, column: rebateCredit }
+    format: currency
+
+  totalRebateGuarantee:
+    label: Total rebate guarantee (TRG)
+    area: Rebate Guarantee
+    expression: guaranteeGross + rebateCredit
+    format: currency
+    ref: HDR-2.4 – Section 2 RI RIBD + RI DS + RI AWP + Guarantee (WAC)
+    ui:
+      - { type: text, locator: cards.totalRebateGuarantee.value }
+      - { type: table, table: statementByQuarter, column: Amount due, row: Total, tab: paid }
+
+  invoicedToGuaranteeRatio:
+    label: Invoiced to guarantee ratio
+    area: Rebate Guarantee
+    expression: safeDiv(totalInvoiced, totalRebateGuarantee)
+    format: percent
+    tolerance: 0
+    ref: HDR-3.2
+    ui: { type: text, locator: cards.totalRebateGuarantee.invoicedToGuaranteeRatio }
+
+  guaranteeVariance:
+    label: Guarantee variance
+    area: Rebate Guarantee
+    expression: totalInvoiced - totalRebateGuarantee
+    format: currency
+    ui: { type: text, locator: cards.totalRebateGuarantee.guaranteeVariance }
+
+  guaranteeCollectionVariance:
+    label: Guarantee collection variance
+    area: Rebate Guarantee
+    expression: collectedRebates - totalRebateGuarantee
+    format: currency
+    ui: { type: text, locator: cards.totalRebateGuarantee.guaranteeCollectionVariance }
+
+  # ---------------- Collected rebates card ----------------
+  collectedRebates:
+    label: Collected rebates
+    area: Collected
+    aggregate: { fn: sum, column: collection }
+    format: currency
+    ref: HDR-1.2
+    ui:
+      - { type: text, locator: cards.collectedRebates.value }
+      - { type: table, table: statementByQuarter, column: Collected, row: Total, tab: paid }
+
+  pctOfInvoiced:
+    label: '% of Invoiced'
+    area: Collected
+    expression: safeDiv(collectedRebates, totalInvoiced)
+    format: percent
+    tolerance: 0
+    ref: HDR-2.2
+    ui: { type: text, locator: cards.collectedRebates.pctOfInvoiced }
+
+  pctOfGuaranteed:
+    label: '% of Guaranteed'
+    area: Collected
+    expression: safeDiv(collectedRebates, totalRebateGuarantee)
+    format: percent
+    tolerance: 0
+    ref: HDR-2.3
+    ui: { type: text, locator: cards.collectedRebates.pctOfGuaranteed }
+
+  remainingRebates:
+    label: Remaining rebates
+    area: Collected
+    expression: totalInvoiced - collectedRebates
+    format: currency
+    ref: HDR-2.4 (Remaining)
+    ui: { type: text, locator: cards.collectedRebates.remainingRebates }
+
+  # ---------------- Paid rebates card ----------------
+  priorDistribution:
+    label: Previously paid
+    area: Paid
+    aggregate: { fn: sum, column: priorDistribution }
+    format: currency
+    ui: { type: table, table: paymentEvent, column: Previously paid, row: Total, tab: paid }
+
+  currentDistribution:
+    label: This payment
+    area: Paid
+    aggregate: { fn: sum, column: distribution }
+    format: currency
+    ui: { type: table, table: paymentEvent, column: This payment, row: Total, tab: paid }
+
+  paidRebates:
+    label: Paid rebates
+    area: Paid
+    expression: priorDistribution + currentDistribution
+    format: currency
+    ref: HDR-1.1 – Prior Distribution + Current Distribution
+    ui:
+      - { type: text, locator: cards.paidRebates.value }
+      - { type: table, table: statementByQuarter, column: Distributed, row: Total, tab: paid }
+
+  pctCollected:
+    label: '% Collected (Paid ÷ Collected)'
+    area: Paid
+    expression: safeDiv(paidRebates, collectedRebates)
+    format: percent
+    tolerance: 0
+    ref: HDR-1.2
+    ui: { type: text, locator: cards.paidRebates.pctCollected }
+
+  dueNotYetDistributed:
+    label: Due, not yet distributed
+    area: Paid
+    aggregate: { fn: sum, column: undistributed }
+    format: currency
+    ref: Amount due − Distributed (confirm with BI)
+    ui:
+      - { type: text, locator: cards.paidRebates.dueNotYetDistributed }
+      - { type: table, table: statementByQuarter, column: Undistributed, row: Total, tab: paid }
+
+  # =================== PER QUARTER ===================
+  q_originalInvoices:
+    label: Original invoices
+    area: Invoiced
+    scope: quarter
+    aggregate: { fn: sum, column: origInvoice }
+    format: currency
+    ui: { type: table, table: invoicedDetail, column: Original, row: auto, tab: invoiced }
+
+  q_adjustments:
+    label: Adjustments
+    area: Invoiced
+    scope: quarter
+    aggregate: { fn: sum, column: adjustment }
+    format: currency
+    ui:
+      - { type: table, table: invoicedDetail, column: Adjustments, row: auto, tab: invoiced }
+      - { type: viewData, chart: invoicedTrend, column: Net adjustments, row: auto, tab: invoiced }
+
+  q_adjustedInvoices:
+    label: Adjusted invoices
+    area: Invoiced
+    scope: quarter
+    aggregate: { fn: sum, column: adjustedInvoice }
+    format: currency
+    ui:
+      - { type: table, table: invoicedDetail, column: Adjusted invoices, row: auto, tab: invoiced }
+      - { type: viewData, chart: invoicedTrend, column: Total invoiced, row: auto, tab: invoiced }
+      - { type: viewData, chart: overviewByQuarter, column: Invoiced, row: auto, tab: overview }
+
+  q_clientShareInvoices:
+    label: Client share of invoices
+    area: Invoiced
+    scope: quarter
+    aggregate: { fn: sum, column: clientInvoice }
+    format: currency
+    ui: { type: table, table: invoicedDetail, column: Client share of invoices, row: auto, tab: invoiced }
+
+  q_collected:
+    label: Collected
+    area: Collected
+    scope: quarter
+    aggregate: { fn: sum, column: collection }
+    format: currency
+    ui:
+      - { type: viewData, chart: invoicedVsCollected, column: Collected, row: auto, tab: collected }
+      - { type: viewData, chart: guaranteeVsCollected, column: Collected, row: auto, tab: rebateGuarantee }
+      - { type: table, table: statementByQuarter, column: Collected, row: auto, tab: paid }
+
+  q_pctCollected:
+    label: '% collected (quarter)'
+    area: Collected
+    scope: quarter
+    expression: safeDiv(q_collected, q_adjustedInvoices)
+    format: percent
+    tolerance: 0
+    ui: { type: viewData, chart: invoicedVsCollected, column: '% collected', row: auto, tab: collected }
+
+  q_guarantee:
+    label: Total rebate guarantee
+    area: Rebate Guarantee
+    scope: quarter
+    expression: q_guaranteeGross + q_rebateCredit
+    format: currency
+    ui:
+      - { type: viewData, chart: guaranteeVsCollected, column: Rebate guarantee, row: auto, tab: rebateGuarantee }
+
+  # Amount due (column T) is NOT the guarantee: CTE 2026Q1 shows Amount due $111,014,484.76
+  # vs Rebate guarantee $110,332,351.67 (20 Dec 2026 screenshots).
+  q_amountDue:
+    label: Amount due
+    area: Paid
+    scope: quarter
+    aggregate: { fn: sum, column: amountDue }
+    format: currency
+    ui:
+      - { type: table, table: statementByQuarter, column: Amount due, row: auto, tab: paid }
+      - { type: table, table: paymentEvent, column: Amount due, row: auto, tab: paid }
+
+  q_guaranteeGross:
+    label: Guarantee before credit
+    helper: true
+    scope: quarter
+    aggregate: { fn: sum, column: guarantee }
+    format: currency
+
+  q_rebateCredit:
+    label: Rebate credit
+    helper: true
+    scope: quarter
+    aggregate: { fn: sum, column: rebateCredit }
+    format: currency
+
+  q_collectionVariance:
+    label: Guarantee collection variance
+    area: Rebate Guarantee
+    scope: quarter
+    expression: q_collected - q_guarantee
+    format: currency
+    ui: { type: viewData, chart: guaranteeCollectionVariance, column: Variance, row: auto, tab: rebateGuarantee }
+
+  q_previouslyPaid:
+    label: Previously paid
+    area: Paid
+    scope: quarter
+    aggregate: { fn: sum, column: priorDistribution }
+    format: currency
+    ui: { type: table, table: paymentEvent, column: Previously paid, row: auto, tab: paid }
+
+  q_thisPayment:
+    label: This payment
+    area: Paid
+    scope: quarter
+    aggregate: { fn: sum, column: distribution }
+    format: currency
+    ui: { type: table, table: paymentEvent, column: This payment, row: auto, tab: paid }
+
+  q_distributed:
+    label: Distributed
+    area: Paid
+    scope: quarter
+    expression: q_previouslyPaid + q_thisPayment
+    format: currency
+    ui:
+      - { type: table, table: statementByQuarter, column: Distributed, row: auto, tab: paid }
+      - { type: viewData, chart: distributionsByQuarter, column: Paid, row: auto, tab: paid }
+
+  q_undistributed:
+    label: Undistributed
+    area: Paid
+    scope: quarter
+    expression: q_amountDue - q_distributed     # = Σ Undistributed [W] = T − U − V
+    format: currency
+    ui: { type: table, table: statementByQuarter, column: Undistributed, row: auto, tab: paid }
+
+  # prev_<metric> = same metric one quarter earlier, ly_<metric> = same quarter last year.
+  # They need those quarters in the source Excel (the "Historical Data" export has them);
+  # if missing, the expected value is empty and the dashboard must show a blank.
+  q_quarterOverQuarter:
+    label: Quarter over quarter
+    area: Invoiced
+    scope: quarter
+    expression: safeDiv(q_adjustedInvoices, prev_q_adjustedInvoices) - 1
+    format: percent
+    tolerance: 0
+    ref: INV-4.6
+    ui: { type: table, table: invoicedDetail, column: Quarter over quarter, row: auto, tab: invoiced }
+
+  q_yearOverYear:
+    label: Year over year
+    area: Invoiced
+    scope: quarter
+    expression: safeDiv(q_adjustedInvoices, ly_q_adjustedInvoices) - 1
+    format: percent
+    tolerance: 0
+    ref: INV-4.7
+    ui: { type: table, table: invoicedDetail, column: Year over year, row: auto, tab: invoiced }
+
+  # =================== PER REBATE ID ===================
+  r_guarantee:
+    label: Guarantee
+    area: Rebate Guarantee
+    scope: rebateId
+    expression: r_guaranteeGross + r_rebateCredit
+    format: currency
+    ui: { type: table, table: rebateIdScorecard, column: Guarantee, row: auto, tab: rebateGuarantee }
+
+  r_guaranteeGross:
+    label: Guarantee before credit
+    helper: true
+    scope: rebateId
+    aggregate: { fn: sum, column: guarantee }
+    format: currency
+
+  r_rebateCredit:
+    label: Rebate credit
+    helper: true
+    scope: rebateId
+    aggregate: { fn: sum, column: rebateCredit }
+    format: currency
+
+  r_invoiced:
+    label: Invoiced
+    area: Invoiced
+    scope: rebateId
+    aggregate: { fn: sum, column: adjustedInvoice }
+    format: currency
+    ui:
+      - { type: table, table: rebateIdScorecard, column: Invoiced, row: auto, tab: rebateGuarantee }
+      - { type: viewData, chart: top10ByRebateId, column: Invoiced, row: auto, tab: invoiced }
+
+  r_collected:
+    label: Collected
+    area: Collected
+    scope: rebateId
+    aggregate: { fn: sum, column: collection }
+    format: currency
+    ui: { type: table, table: rebateIdScorecard, column: Collected, row: auto, tab: rebateGuarantee }
+
+  r_invoicedToGuaranteeRatio:
+    label: Invoiced to guaranteed ratio
+    area: Rebate Guarantee
+    scope: rebateId
+    expression: safeDiv(r_invoiced, r_guarantee)
+    format: percent
+    tolerance: 0
+    ui: { type: table, table: rebateIdScorecard, column: Invoiced to Guaranteed Ratio %, row: auto, tab: rebateGuarantee }
+
+  r_collectedToGuaranteeRatio:
+    label: Collected to guaranteed ratio
+    area: Rebate Guarantee
+    scope: rebateId
+    expression: safeDiv(r_collected, r_guarantee)
+    format: percent
+    tolerance: 0
+    ui: { type: table, table: rebateIdScorecard, column: Collected to Guaranteed Ratio %, row: auto, tab: rebateGuarantee }
+
+# ===========================================================================
+#  ROW CHECKS – internal consistency of the source Excel, checked on every row
+#  before the dashboard is compared (catches a bad export or paste).
+# ===========================================================================
+rowChecks:
+  - id: RC-01
+    label: Orig Invoice + Adjustment = Adjusted Invoice
+    source: reportSummary
+    expression: origInvoice + adjustment - adjustedInvoice
+  - id: RC-02
+    label: Adjusted Invoice × Share = Client Invoice
+    source: reportSummary
+    expression: adjustedInvoice * invoiceShare - clientInvoice
+  - id: RC-03
+    label: Collected to Date × Share = Collection
+    source: reportSummary
+    expression: collectedToDate * collectionShare - collection
+  - id: RC-04
+    label: Guarantee + Rebate Credit = Total Guarantee
+    source: reportSummary
+    expression: guarantee + rebateCredit - totalGuarantee
+  - id: RC-05
+    label: Total Guarantee = Amount Due
+    source: reportSummary
+    expression: totalGuarantee - amountDue
+    enabled: false   # Amount due can exceed the guarantee (seen for Sharp 2025Q4) – enable once the rule is confirmed
+  - id: RC-06
+    label: Amount Due − Prior Distribution − Distribution = Undistributed
+    source: reportSummary
+    expression: amountDue - priorDistribution - distribution - undistributed
+  - id: RC-07
+    label: Rate × Count = Guarantee (tier level)
+    source: guaranteeSummary
+    expression: rate * count - guarantee
+  - id: RC-08
+    label: Guarantee + Rebate Credit = Total Guarantee (tier level)
+    source: guaranteeSummary
+    expression: guarantee + rebateCredit - totalGuarantee
+
+# Cross-source checks: a metric computed from two sources must agree
+crossChecks:
+  - id: XC-01
+    label: Guarantee Summary total = Report Summary Total Guarantee
+    left:  { fn: sum, column: totalGuarantee, source: guaranteeSummary }
+    right: { fn: sum, column: totalGuarantee, source: reportSummary }
