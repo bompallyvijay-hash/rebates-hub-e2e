@@ -150,6 +150,47 @@ On Windows PowerShell, set variables like this: `$env:TEST_ENV="cte"; npx playwr
 | `@perf` | Load/apply/drill/export timings vs the SLA in `.env` |
 | `@a11y` | WCAG 2.1 AA scan (axe) |
 
+### Running a single test (or a few)
+
+The `bash run.sh` menu is for everyday runs. To run just one test, for example one you've just added, use any of these:
+
+**1. In VS Code: click ▶ next to the test (easiest)**
+- Install the **Playwright Test for VS Code** extension (Extensions → search "Playwright", by Microsoft).
+- Every `test(...)` in a file then gets a green ▶ in the margin. The **Testing** panel (flask icon) lists all tests with a search box.
+- Click ▶ to run that test only.
+- So the extension uses your environment's settings, put `TEST_ENV=cte` (or qa, qa1, …) in a `.env` file in the project folder.
+
+**2. From Terminal: by name, file or line**
+```bash
+# every test whose title contains these words
+TEST_ENV=cte npx playwright test -g "failed export"
+
+# one file
+TEST_ENV=cte npx playwright test tests/stories/TLFSIMUP-606-export.spec.ts
+
+# one test, by the line number where it starts
+TEST_ENV=cte npx playwright test tests/stories/TLFSIMUP-606-export.spec.ts:92
+
+# as one user only, with the browser visible
+TEST_ENV=cte TEST_USERS=internal npx playwright test -g "failed export" --headed
+```
+
+**3. Tag your test and run the tag.** Add your own tag to the title, e.g. `@mine` or the story number:
+```ts
+test(`Export file name contains the client @story-TLFSIMUP-606 @mine`, async ({ hub, steps }) => { … });
+```
+```bash
+TEST_ENV=cte npx playwright test -g "@mine"
+```
+
+**4. Playwright's point-and-click runner**
+```bash
+TEST_ENV=cte npx playwright test --ui
+```
+This opens a window listing every test with a filter box. Click a test to run it and step through it with before-and-after screenshots.
+
+However you run a test, the business report (`bash run.sh` → 9) shows the result as usual. If you haven't signed in within the last 30 minutes, the sign-in runs first. For the external user, you type the emailed code into the browser.
+
 ### Reports
 
 After every run:
