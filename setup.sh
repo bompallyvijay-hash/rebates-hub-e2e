@@ -67,7 +67,16 @@ echo "$ENVN" > .last-env
 ok "environment: $ENVN"
 
 # ---------------------------------------------------------------- 5. settings
-step "5 of 7 – Users and sign-in (saved only on this Mac, in .env.$ENVN)"
+# passwords go to the system password store: macOS Keychain, or Windows Credential Manager (Git Bash)
+STORE=""
+case "$(uname -s)" in
+  Darwin) STORE="the macOS Keychain" ;;
+  MINGW*|MSYS*|CYGWIN*) STORE="Windows Credential Manager" ;;
+esac
+if [ -n "$STORE" ]; then step "5 of 7 – Users and sign-in (user names in .env.$ENVN, passwords in $STORE)"
+else step "5 of 7 – Users and sign-in (saved only on this computer, in .env.$ENVN)"; fi
+# stores a password in the Keychain (passed in the environment, never on the command line or on screen)
+kc_set() { KC_PASSWORD="$2" npx ts-node -T scripts/keychain.ts set "$ENVN" "$1" || stop "Could not save the $1 password in $STORE"; }
 q() { case "$1" in *"'"*) printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')" ;; *) printf "'%s'" "$1" ;; esac; }
 WRITE=yes
 if [ -f ".env.$ENVN" ]; then
@@ -75,10 +84,10 @@ if [ -f ".env.$ENVN" ]; then
   [ "$KEEP" = "n" ] || WRITE=no
 fi
 if [ "$WRITE" = yes ]; then
-  echo "  Your myPBM sign-in (the internal user):"
+  echo "  Internal user (signs in without a code):"
   while true; do IU=$(ask "  Email:"); [ -n "$IU" ] && break; done
   while true; do IP=$(secret "Password (not shown while typing):"); [ -n "$IP" ] && break; done
-  echo "  External (client) user – press Enter to skip:"
+  echo "  External (client) user – signs in with an emailed code you type in the browser. Press Enter to skip:"
   EU=$(ask "  Email []:")
   EP=""
   if [ -n "$EU" ]; then while true; do EP=$(secret "Password (not shown):"); [ -n "$EP" ] && break; done; fi
@@ -88,17 +97,30 @@ if [ "$WRITE" = yes ]; then
     echo "HEADLESS=false"
     echo "BROWSERS=$BROWSER"
     echo "INTERNAL_USERNAME=$(q "$IU")"
-    echo "INTERNAL_PASSWORD=$(q "$IP")"
     echo "EXTERNAL_USERNAME=$(q "$EU")"
-    echo "EXTERNAL_PASSWORD=$(q "$EP")"
+    if [ -n "$STORE" ]; then
+      echo "# Passwords are in $STORE (rebates-hub-e2e) – not in this file"
+    else
+      echo "INTERNAL_PASSWORD=$(q "$IP")"
+      echo "EXTERNAL_PASSWORD=$(q "$EP")"
+    fi
     echo "EXTERNAL_ALLOWED_CLIENT='CENTRAL STATES H&W FU'"
     echo "# Verification code: type it into the browser when asked (no mailbox is read). Seconds allowed:"
     echo "OTP_TIMEOUT_SECONDS=300"
   } > ".env.$ENVN"
   chmod 600 ".env.$ENVN"
-  ok "saved .env.$ENVN"
+  if [ -n "$STORE" ]; then
+    kc_set internal "$IP"
+    [ -n "$EP" ] && kc_set external "$EP"
+    ok "saved .env.$ENVN (no passwords) and the passwords in $STORE"
+  else
+    ok "saved .env.$ENVN"
+  fi
+  IP=""; EP=""
 else
   ok "keeping existing .env.$ENVN"
+  # older files held the passwords: move them into the password store and out of the file
+  [ -n "$STORE" ] && npx ts-node -T scripts/keychain.ts migrate "$ENVN"
 fi
 
 # external users: login URL (default = same myPBM sign-in as internal users)

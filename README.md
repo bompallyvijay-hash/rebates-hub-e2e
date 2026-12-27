@@ -12,7 +12,8 @@ It signs in with the emailed one-time passcode, compares every dashboard value w
 | Test scenarios (client, filters, source file, env) | `config/scenarios.yaml` |
 | Agreed UI text from Figma (titles, legends) | `config/ui-expectations.yaml` |
 | Locators (**fill these in**) | `src/locators/rebate-hub.locators.ts` |
-| Users and passwords | `.env.<env>` (written by `bash setup.sh`) |
+| Users | `.env.<env>` (written by `bash setup.sh`) – **no passwords in it** |
+| Passwords | macOS Keychain, or Windows Credential Manager (saved by `bash setup.sh`) |
 | Business report | `reports/business/index.html` and `.xlsx` |
 
 **New here? Follow section 1: `bash setup.sh`, then `bash run.sh`.**
@@ -35,7 +36,7 @@ bash setup.sh
 ```
 It installs Node.js packages and the browser, then asks:
 1. which environment (qa, qa1, dev1, cte, cte1)
-2. your myPBM email and password. The password is not shown as you type, and it's saved only on this Mac in `.env.<env>`.
+2. your myPBM email and password. The password is not shown as you type. It's saved in your computer's password store (macOS Keychain, or Windows Credential Manager), **not** in `.env.<env>`, so that file is safe to show in a demo.
 3. an external (client) user, if you have one. Press Enter to skip.
 4. whether to copy the Rx Navigator exports it finds in Downloads into `data/source`
 
@@ -79,8 +80,8 @@ The application is tested as both kinds of user:
 
 | User | Sign-in | Settings in `.env.<env>` |
 |---|---|---|
-| **Internal** | email + password, **no code** | `INTERNAL_USERNAME`, `INTERNAL_PASSWORD` |
-| **External** (client) | email + password + **the emailed code, typed by you in the browser** | `EXTERNAL_USERNAME`, `EXTERNAL_PASSWORD`, `EXTERNAL_ALLOWED_CLIENT` |
+| **Internal** | email + password, **no code** | `INTERNAL_USERNAME` (password in the password store) |
+| **External** (client) | email + password + **the emailed code, typed by you in the browser** | `EXTERNAL_USERNAME`, `EXTERNAL_ALLOWED_CLIENT` (password in the password store) |
 
 When you run tests (`bash run.sh` → 3, 4, 5, 6 or 8), the menu asks **Run as: 1) internal 2) external 3) both**.
 - **Both** runs every dashboard test twice, once per user. The report labels each test "· internal user" or "· external user".
@@ -226,7 +227,22 @@ Because a person types the code, sign-in needs someone at the screen (`HEADLESS=
 
 **Offline self-test:** `npm run test:unit` also runs `tests/unit/login-flow.spec.ts`, which drives a local copy of these screens (and a mini dashboard) to prove the sign-in steps, session reuse, filters and the screenshot-based locators. No real account is used.
 
-Use test accounts in non-production environments only. Keep credentials in `.env.*` files or CI secrets, never in the code.
+Use test accounts in non-production environments only.
+
+### Where passwords are kept (safe for demos)
+
+`.env.<env>` holds user names and settings only. `bash setup.sh` saves the passwords in the computer's own password store:
+
+| Computer | Store | How to see or remove them |
+|---|---|---|
+| Mac | macOS Keychain | Keychain Access app → search **rebates-hub-e2e** (one entry per environment and user, e.g. `cte-external`) |
+| Windows | Windows Credential Manager | Control Panel → Credential Manager → Windows Credentials → **rebates-hub-e2e:cte-external** |
+
+- Run `bash setup.sh` on Windows from **Git Bash** (installed with Git for Windows). The passwords are saved through Windows' own credential service; nothing extra is installed.
+- If an older `.env.<env>` still has `INTERNAL_PASSWORD=` / `EXTERNAL_PASSWORD=` lines, run `bash setup.sh` and answer **Y** to keep the settings: the passwords are moved into the store and removed from the file.
+- To change a password, run `bash setup.sh` and answer **n** to "keep them".
+- `INTERNAL_PASSWORD` / `EXTERNAL_PASSWORD` set as environment variables still take priority – that's how CI secrets work (see CI below).
+- Check what's stored (it never prints the password): `npx ts-node -T scripts/keychain.ts status cte`
 
 ## 4. Formulas – changing or adding what is validated
 
@@ -339,7 +355,7 @@ scripts/           setup checker, print-expected, open report, offline self-test
 
 ## 9. CI
 
-Store each `.env.<env>` value as a CI secret, then run:
+Store each `.env.<env>` value as a CI secret, plus `INTERNAL_PASSWORD` and `EXTERNAL_PASSWORD` (CI machines have no Keychain, so passwords come from secrets), then run:
 
 ```bash
 npm ci && npx playwright install --with-deps msedge

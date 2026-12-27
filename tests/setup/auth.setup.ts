@@ -1,6 +1,7 @@
 import { test as setup } from '@playwright/test';
 import { envOptional } from '../../src/utils/env';
 import { UserRole, hasFreshSession, login } from '../../src/auth/login';
+import { passwordSource, passwordStoreName } from '../../src/auth/secrets';
 import { currentEnv } from '../../config/environments';
 import { testUsers } from '../../src/engine/scenarios';
 
@@ -15,9 +16,12 @@ for (const role of testUsers() as UserRole[]) {
   setup(`Sign in – ${role} user (${currentEnv().label})`, async ({ page }) => {
     setup.setTimeout(12 * 60_000);   // room for typing the code by hand
     const p = role.toUpperCase();
-    const missing = [`${p}_USERNAME`, `${p}_PASSWORD`].filter((k) => !envOptional(k) || /^CHANGE_ME$/i.test(envOptional(k)!));
+    const missing = [
+      ...(!envOptional(`${p}_USERNAME`) || /^CHANGE_ME$/i.test(envOptional(`${p}_USERNAME`)!) ? [`${p}_USERNAME`] : []),
+      ...(passwordSource(role) === 'missing' ? [`the ${role} password (${passwordStoreName()})`] : []),
+    ];
     if (missing.length) {
-      const why = `${missing.join(' / ')} not set in .env.${currentEnv().name} – ${role} tests will be skipped (run: bash setup.sh)`;
+      const why = `${missing.join(' / ')} not set for ${currentEnv().name} – ${role} tests will be skipped (run: bash setup.sh)`;
       console.warn(`  ⚠  ${why}`);
       setup.skip(true, why);
     }

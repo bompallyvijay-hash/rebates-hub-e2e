@@ -5,6 +5,7 @@ import { currentEnv } from '../../config/environments';
 import { PROJECT_ROOT, env, envNumber, envOptional } from '../utils/env';
 import { isConfigured, selectorFor } from '../pages/BasePage';
 import { LOGIN_FALLBACK } from '../locators/rebate-hub.locators';
+import { passwordFor, passwordStoreName } from './secrets';
 
 export type UserRole = 'internal' | 'external';
 
@@ -28,10 +29,9 @@ export function hasFreshSession(role: UserRole): boolean {
 export function credentialsFor(role: UserRole) {
   const p = role.toUpperCase();
   const username = env(`${p}_USERNAME`);
-  return {
-    username,
-    password: env(`${p}_PASSWORD`),
-  };
+  const password = passwordFor(role);
+  if (!password) throw new Error(`No password for the ${role} user (${currentEnv().name}) in ${passwordStoreName()} or ${p}_PASSWORD – run: bash setup.sh`);
+  return { username, password };
 }
 
 /** Restores the saved sessionStorage into every page of the context (call before the first goto). */
