@@ -17,6 +17,8 @@ if (!fs.existsSync(path.join(__dirname, `.env.${env.name}`)) && !process.env.INT
 const defaultBrowser = process.platform === 'darwin' && !fs.existsSync('/Applications/Microsoft Edge.app') ? 'chrome' : 'msedge';
 
 /** BROWSERS=msedge,chromium  → one project per browser (default msedge, as used by the team). */
+const argv = process.argv;
+const wantUnit = argv.includes('--project=unit') || argv.some((a, i) => a === 'unit' && argv[i - 1] === '--project') || process.env.INCLUDE_UNIT === 'true';
 const firstBrowser = (process.env.BROWSERS || defaultBrowser).split(',')[0].trim();
 const browserProjects: Project[] = (process.env.BROWSERS || defaultBrowser).split(',').map((b) => b.trim()).filter(Boolean).map((b) => ({
   name: b,
@@ -59,8 +61,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    // unit: offline self-tests (engine maths + sign-in flow against a local replica). LOCAL_CHROME_PATH lets them use an installed Chrome.
-    { name: 'unit', testDir: './tests/unit', use: { video: 'off', launchOptions: { executablePath: process.env.LOCAL_CHROME_PATH || undefined } } },
+    // unit: the framework's own offline self-tests (engine maths + sign-in flow against a local replica).
+    // Only included when asked for (--project=unit, i.e. npm run test:unit / bash setup.sh), never in normal runs.
+    ...(wantUnit ? [{ name: 'unit', testDir: './tests/unit', use: { video: 'off' as const, launchOptions: { executablePath: process.env.LOCAL_CHROME_PATH || undefined } } }] : []),
     { name: 'setup', testDir: './tests/setup', testMatch: /.*\.setup\.ts/, use: { ...devices['Desktop Chrome'], channel: firstBrowser === 'chromium' ? undefined : firstBrowser,
       launchOptions: { executablePath: firstBrowser === 'chromium' ? process.env.LOCAL_CHROME_PATH || undefined : undefined } } },
     ...browserProjects,

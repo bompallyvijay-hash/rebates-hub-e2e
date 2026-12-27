@@ -108,7 +108,7 @@ The Excel copy has the same in its *User stories* and *Steps* sheets.
 2. Copy a file in `tests/stories/`.
 3. Write each step as `steps.run('What the user does → what must happen', async () => { … }, { criteria: ['TLFSIMUP-xxx AC1'] })`.
 
-**Self-test without CTE:** `npm run selftest:stories` runs every story test against an offline copy of the dashboard and produces a sample report. Use it after changing the framework.
+**The framework's own self-tests** are never part of a normal run ("Run everything" only tests the dashboard). Run them after changing the framework: `npm run test:unit` (offline maths and sign-in flow) and `npm run selftest:stories` runs every story test against an offline copy of the dashboard and produces a sample report. Use it after changing the framework.
 
 ## 2. Running tests
 
