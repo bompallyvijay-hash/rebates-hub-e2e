@@ -37,4 +37,5 @@ EXTERNAL_ALLOWED_CLIENT=CENTRAL STATES H&W FU
 # browser yourself – the tests never read any mailbox. Minutes allowed for typing it:
 OTP_TIMEOUT_SECONDS=300
 `);
-console.log(`Created .env.${name}. Next:\n  1. open -a "Visual Studio Code" .env.${name}   (replace every CHANGE_ME, save)\n  2. TEST_ENV=${name} npm run doctor`);
+console.log(`Created .env.${name}. Next:\n  1. open -a "Visual Studio Code" .env.${name}   (replace every CHANGE_ME, save)
+  2. bash run.sh`);

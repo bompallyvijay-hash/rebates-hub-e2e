@@ -15,7 +15,7 @@ for (const role of ['internal', 'external'] as UserRole[]) {
     const p = role.toUpperCase();
     const missing = [`${p}_USERNAME`, `${p}_PASSWORD`].filter((k) => !envOptional(k) || /^CHANGE_ME$/i.test(envOptional(k)!));
     if (missing.length) {
-      const why = `${missing.join(' / ')} not set in .env.${currentEnv().name} – ${role} tests will be skipped (run: TEST_ENV=${currentEnv().name} npm run doctor)`;
+      const why = `${missing.join(' / ')} not set in .env.${currentEnv().name} – ${role} tests will be skipped (run: bash setup.sh)`;
       console.warn(`  ⚠  ${why}`);
       setup.skip(true, why);
     }

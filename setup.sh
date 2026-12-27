@@ -129,11 +129,10 @@ else
 fi
 
 # ---------------------------------------------------------------- 7. check
-step "7 of 7 – Checking everything"
+step "7 of 7 – Offline self-test"
 echo "  Offline self-test (about 20 seconds)…"
 if npx playwright test --project=unit --reporter=dot >/tmp/rebates-selftest.log 2>&1; then ok "self-test passed"
 else warn "self-test had problems (details: /tmp/rebates-selftest.log) – continuing"; fi
-TEST_ENV=$ENVN npx ts-node scripts/doctor.ts
 
 echo "${B}Setup finished.${N} From now on just run:   ${B}bash run.sh${N}"
 echo

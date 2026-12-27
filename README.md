@@ -39,25 +39,25 @@ It installs Node.js packages and the browser, then asks:
 3. an external (client) user, if you have one. Press Enter to skip.
 4. whether to copy the Rx Navigator exports it finds in Downloads into `data/source`
 
-It ends with a check list. **"Ready."** means you can run. Any **✗** line says exactly what to fix. Run `bash setup.sh` again anytime to change settings or add another environment.
+It ends with a quick offline self-test. Run `bash setup.sh` again anytime to change settings or add another environment.
 
 **Step 4 – Run tests from the menu:**
 ```
 bash run.sh
 ```
 ```
-  1) Sign in – internal user   (browser opens; type the emailed code here if asked)
-  2) Sign in – external user
-  3) Run ALL tests
-  4) Data checks only (dashboard values vs Excel)
-  5) External-user tests only
-  6) Smoke tests (quick)
-  7) Run one scenario (pick from a list)
-  8) Open the business report of the last run
-  9) Check setup (doctor)
-  0) Show expected values from the Excel (no browser)
+  1) Sign in – internal user   (browser opens)
+  2) Sign in – external user   (browser opens; type the emailed code IN THE BROWSER)
+  3) Run everything (all tabs, all user stories)
+  4) Data checks – all tabs (dashboard values vs the Rx Navigator export)
+  5) Data checks – choose tabs
+  6) User stories – choose stories
+  7) Role checks (asks which role each user has now)
+  8) Quick smoke test
+  9) Open the business report of the last run
+  e) Show expected values from the Excel (no browser)
 ```
-For your first run, choose **1** and watch the sign-in. When Terminal shows `TYPE THE 6-DIGIT CODE … INTO THE BROWSER`, type the code from the email into the browser's Verification Code box and click **Verify code**. The script then continues by itself. Then run `bash run.sh` again and choose **3**. The sign-in is reused for 30 minutes, so later runs don't ask for a code.
+For your first run, choose **1** and watch the sign-in. The internal user is not asked for a code. For the external user (**2**), when Terminal shows `TYPE THE 6-DIGIT CODE … INTO THE BROWSER`, type the code from the email into the browser's Verification Code box and click **Verify code**; the script then continues by itself. Then run `bash run.sh` again and choose **3**. The sign-in is reused for 30 minutes.
 
 ### If something goes wrong
 | You see | Do this |
@@ -65,7 +65,7 @@ For your first run, choose **1** and watch the sign-in. When Terminal shows `TYP
 | `The test packages are not installed in this folder yet` | `bash setup.sh` (needed again after every fresh unzip) |
 | `Setup has not been run in this folder yet` | `bash setup.sh` |
 | `No such file or directory: setup.sh` | Terminal isn't in the project folder; redo step 2 |
-| Tests show as **skipped** | `bash run.sh` → **9** (it says which setting is missing) |
+| Tests show as **skipped** | The users or passwords for that environment are missing – run `bash setup.sh` again (answer **n** to "keep them") |
 | `no Excel yet` / `No source Excel for as-of …` | drag the Rx Navigator export into the `data/source` folder (Finder) |
 | `The saved session has expired` | `bash run.sh` → **1** |
 | `npm install failed` | the company network may need its npm registry: ask a developer for the URL, run `npm config set registry <URL>`, then `bash setup.sh` |
@@ -296,7 +296,7 @@ Publish `reports/business/` (HTML and Excel) and `reports/junit/results.xml` as 
 
 | Symptom | Fix |
 |---|---|
-| All UI tests show *No signed-in session* | Check the users and passwords (`bash run.sh` → d), then sign in again (`bash run.sh` → 1 or 2) |
+| All UI tests show *No signed-in session* | Sign in again (`bash run.sh` → 1 or 2); if it still fails, re-enter the users and passwords with `bash setup.sh` |
 | *No code was entered in the browser in time* | Run the sign-in again and type the emailed code into the browser's Verification Code box |
 | *Source Excel not found* | Put the file in `data/source/` or fix `file:` in `config/scenarios.yaml` |
 | *header … not found, using column X* warning | Update the header regex in `config/column-mapping.yaml` |

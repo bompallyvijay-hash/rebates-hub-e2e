@@ -10,7 +10,7 @@ const env = currentEnv();
 
 // Say loudly when the environment has no settings file – otherwise every UI test is quietly skipped
 if (!fs.existsSync(path.join(__dirname, `.env.${env.name}`)) && !process.env.INTERNAL_USERNAME && !process.argv.includes('--project=unit') && !process.argv.includes('--list')) {
-  console.warn(`\n\x1b[33m⚠  No .env.${env.name} file – no users are configured, so sign-in and UI tests will be skipped.\n   Create it: npm run init:env -- ${env.name}   then check: TEST_ENV=${env.name} npm run doctor\x1b[0m\n`);
+  console.warn(`\n\x1b[33m⚠  No .env.${env.name} file – no users are configured, so sign-in and UI tests will be skipped.\n   Create it: bash setup.sh  (choose ${env.name})\x1b[0m\n`);
 }
 
 /** Default browser: Edge if installed (team standard), otherwise Chrome (typical on a Mac). */

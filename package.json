@@ -5,7 +5,6 @@
   "private": true,
   "scripts": {
     "test": "node scripts/require-install.js && playwright test",
-    "doctor": "node scripts/require-install.js && ts-node scripts/doctor.ts",
     "init:env": "node scripts/require-install.js && ts-node scripts/init-env.ts",
     "signin": "node scripts/require-install.js && cross-env FORCE_LOGIN=true HEADLESS=false playwright test --project=setup",
     "test:qa": "node scripts/require-install.js && cross-env TEST_ENV=qa playwright test",

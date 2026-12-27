@@ -25,8 +25,8 @@ ts() { npx ts-node -T -e "$1"; }
 cat <<EOF
 
 ${B}What do you want to do in ${ENVN}?${N}
-  1) Sign in – internal user   (browser opens; type the emailed code IN THE BROWSER)
-  2) Sign in – external user
+  1) Sign in – internal user   (browser opens)
+  2) Sign in – external user   (browser opens; type the emailed code IN THE BROWSER)
   3) Run everything (all tabs, all user stories)
   4) Data checks – all tabs (dashboard values vs the Rx Navigator export)
   5) Data checks – choose tabs
@@ -34,7 +34,6 @@ ${B}What do you want to do in ${ENVN}?${N}
   7) Role checks (asks which role each user has now)
   8) Quick smoke test
   9) Open the business report of the last run
-  d) Check setup (doctor)
   e) Show expected values from the Excel (no browser)
 EOF
 read -r -p "Choose [1]: " C
@@ -86,7 +85,6 @@ case "$C" in
     npx playwright test --grep "@story-TLFSIMUP-1051" ; X=$? ;;
   8) npx playwright test --grep "@smoke" ; X=$? ;;
   9) npx ts-node scripts/open-business-report.ts ; X=$? ;;
-  d|D) npx ts-node scripts/doctor.ts ; X=$? ;;
   e|E)
     IDS=$(ts "const {scenariosForCurrentEnv}=require('./src/engine/scenarios');scenariosForCurrentEnv().forEach((s:any)=>console.log(s.id))")
     echo "$IDS" | nl -w3 -s') '
