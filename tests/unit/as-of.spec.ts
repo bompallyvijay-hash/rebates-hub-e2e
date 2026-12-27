@@ -27,7 +27,7 @@ test.describe('As-of month @unit', () => {
   }
 
   const scenario = (asOfMonth: string, file?: string): Scenario => ({
-    id: 'T', name: 'T', envs: ['qa'], user: 'internal', scopes: ['card'],
+    id: 'T', name: 'T', envs: ['qa'], user: 'internal', users: ['internal'], scopes: ['card'],
     filters: { asOfMonth },
     source: { rebateIds: 'ALL', fromQuarter: '2026Q2', toQuarter: '2026Q3', file, fileMatch: file ? undefined : 'Central States' },
   });

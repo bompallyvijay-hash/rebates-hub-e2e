@@ -73,6 +73,21 @@ For your first run, choose **1** and watch the sign-in. The internal user is not
 Everything in sections 2 onwards is optional detail for people changing the framework (formulas, scenarios, locators, CI).
 
 
+### Internal and external user
+
+The application is tested as both kinds of user:
+
+| User | Sign-in | Settings in `.env.<env>` |
+|---|---|---|
+| **Internal** | email + password, **no code** | `INTERNAL_USERNAME`, `INTERNAL_PASSWORD` |
+| **External** (client) | email + password + **the emailed code, typed by you in the browser** | `EXTERNAL_USERNAME`, `EXTERNAL_PASSWORD`, `EXTERNAL_ALLOWED_CLIENT` |
+
+When you run tests (`bash run.sh` → 3, 4, 5, 6 or 8), the menu asks **Run as: 1) internal 2) external 3) both**.
+- **Both** runs every dashboard test twice, once per user. The report labels each test "· internal user" or "· external user".
+- **External** sign-in happens only when the external user is selected, and the session is reused for 30 minutes.
+- **User-specific tests:** entitlements (TLFSIMUP-1045) and the external export check (606 AC6) run only as the external user. The role checks (1051) run for each user with its current role.
+- **Data checks:** each data scenario lists its users in `config/scenarios.yaml` (`users: [internal, external]`).
+
 ### What the tests cover (user stories)
 
 Each test belongs to a Jira story and names the acceptance criteria it proves. The full list, including what is manual or planned for later, is in `config/stories.yaml`.

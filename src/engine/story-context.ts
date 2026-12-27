@@ -1,6 +1,7 @@
 import { RebateHubPage } from '../pages/RebateHubPage';
 import { StepRunner } from './step-runner';
-import { Scenario, scenariosForCurrentEnv } from './scenarios';
+import { Scenario, scenariosForCurrentEnv, testUsers } from './scenarios';
+export { testUsers };
 import { describeFilters } from '../utils/describe';
 import type { UserRole } from '../auth/login';
 

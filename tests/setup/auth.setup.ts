@@ -2,14 +2,16 @@ import { test as setup } from '@playwright/test';
 import { envOptional } from '../../src/utils/env';
 import { UserRole, hasFreshSession, login } from '../../src/auth/login';
 import { currentEnv } from '../../config/environments';
+import { testUsers } from '../../src/engine/scenarios';
 
 /**
- * Signs in once per user role per run (email → password → the person types the emailed code, if asked)
+ * Signs in once per user role of this run (TEST_USERS) (email → password → the person types the emailed code, if asked)
  * and saves the session in .auth/<env>-<role>.json for all other tests.
  * A session younger than AUTH_REUSE_MINUTES is reused, so a rerun does not
  * trigger another OTP email.
  */
-for (const role of ['internal', 'external'] as UserRole[]) {
+// internal: email + password, no code.  external: email + password + the code typed in the browser.
+for (const role of testUsers() as UserRole[]) {
   setup(`Sign in – ${role} user (${currentEnv().label})`, async ({ page }) => {
     setup.setTimeout(12 * 60_000);   // room for typing the code by hand
     const p = role.toUpperCase();

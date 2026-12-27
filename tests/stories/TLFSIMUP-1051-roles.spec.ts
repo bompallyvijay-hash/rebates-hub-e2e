@@ -4,7 +4,7 @@ import { envOptional } from '../../src/utils/env';
 import { loadRoles } from '../../src/engine/stories';
 import { currentEnv } from '../../config/environments';
 import type { UserRole } from '../../src/auth/login';
-import { storyScenario } from '../../src/engine/story-context';
+import { storyScenario, testUsers } from '../../src/engine/story-context';
 import { describeFilters } from '../../src/utils/describe';
 
 /**
@@ -16,7 +16,7 @@ import { describeFilters } from '../../src/utils/describe';
 const S = 'TLFSIMUP-1051';
 const roles = loadRoles();
 
-for (const user of ['internal', 'external'] as UserRole[]) {
+for (const user of testUsers() as UserRole[]) {
   const roleName = (envOptional(`${user.toUpperCase()}_ROLE`) || '').trim();
   const perms = roles[roleName];
 

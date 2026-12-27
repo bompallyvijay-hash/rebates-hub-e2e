@@ -126,7 +126,7 @@ export default class BusinessReporter implements Reporter {
     const skip = test.annotations.find((a) => a.type === 'skip')?.description || (result.status === 'skipped' ? 'Skipped' : undefined);
     this.rows.set(test.id, {
       id: test.id,
-      title: strip(test.title),
+      title: strip(test.title) + (/@external\b/.test(tagText) ? ' · external user' : /@internal\b/.test(tagText) ? ' · internal user' : ''),
       suite: strip(full.slice(2, -1).join(' › ')) || path.basename(test.location.file),
       category,
       project,

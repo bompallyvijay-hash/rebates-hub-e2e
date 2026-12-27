@@ -40,6 +40,15 @@ read -r -p "Choose [1]: " C
 C=${C:-1}
 X=0
 
+# Which users to test as (internal: no code; external: you type the emailed code in the browser)
+case "$C" in 3|4|5|6|8)
+  echo; echo "  Run as:  1) internal user   2) external user   3) both"
+  read -r -p "  Choose [3]: " W
+  case "${W:-3}" in 1) export TEST_USERS=internal;; 2) export TEST_USERS=external;; *) export TEST_USERS=internal,external;; esac
+  echo "  Testing as: $TEST_USERS"
+  ;;
+esac
+
 case "$C" in
   1) FORCE_LOGIN=true npx playwright test --project=setup --grep "internal" ; X=$? ;;
   2) FORCE_LOGIN=true npx playwright test --project=setup --grep "external" ; X=$? ;;

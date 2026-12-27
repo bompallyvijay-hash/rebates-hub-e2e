@@ -1,4 +1,5 @@
 import { test } from '../../src/fixtures/test-fixtures';
+import { testUsers } from '../../src/engine/scenarios';
 import { requireLocators } from '../../src/pages/BasePage';
 import { currentEnv } from '../../config/environments';
 import { envOptional } from '../../src/utils/env';
@@ -15,8 +16,9 @@ const S = 'TLFSIMUP-1045';
 const ui = loadUiExpectations();
 const SCOPE_CALL = /scope-options/i;
 
-test.describe(`${S} · External user sees only their own clients @story-${S} @security`, () => {
+test.describe(`${S} · External user sees only their own clients – external user @story-${S} @security`, () => {
   test.use({ role: 'external' });
+  test.skip(!testUsers().includes('external'), 'External user not selected for this run (TEST_USERS)');
   const allowed = (envOptional('EXTERNAL_ALLOWED_CLIENT') || '').replace(/\s*\(.*$/, '');
   const others = [...new Set(loadScenarios().map((s) => s.filters.masterClient).filter((c): c is string => !!c && !c.toLowerCase().includes(allowed.toLowerCase())))];
   test.skip(!allowed, 'Set EXTERNAL_ALLOWED_CLIENT in .env.<env> (bash setup.sh asks for the external user)');

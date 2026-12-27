@@ -3,7 +3,9 @@
 #  source Excel. Add a scenario to cover a new client, period or environment.
 #
 #  envs:    environments this scenario runs in (qa, qa1, dev1, cte, cte1)
-#  user:    internal | external
+#  users:   who it runs as – [internal], [external] or [internal, external]
+#           (internal: no verification code; external: you type the emailed code in the browser)
+#           `bash run.sh` asks which users to run as (TEST_USERS)
 #  filters: exactly what the tester picks in the UI (option labels as shown)
 #  source:  the Rx Navigator export and how to filter its rows
 #     file:        file name in SOURCE_DATA_DIR (or an absolute path). Put {asOf} where the
@@ -41,7 +43,7 @@ scenarios:
   - id: CS-ALL-2026Q1Q3
     name: Central States – all rebate IDs – Q1–Q3 2026
     envs: [cte, cte1, qa1, qa]               # CTE screens for this selection were checked by hand on 20 Dec 2026
-    user: internal
+    users: [internal, external]              # the external user is a Central States client user
     filters:
       masterClient: CENTRAL STATES H&W FU
       rebateIds: ALL

@@ -1,5 +1,5 @@
 import { test } from '../../src/fixtures/test-fixtures';
-import { scenariosForCurrentEnv } from '../../src/engine/scenarios';
+import { scenariosForCurrentEnv, testUsers } from '../../src/engine/scenarios';
 import { ScenarioSource, loadScenarioSource } from '../../src/engine/scenario-source';
 import { formatAsOf, parseAsOf, sameMonth } from '../../src/engine/as-of';
 import { isConfigured, requireLocators } from '../../src/pages/BasePage';
@@ -39,11 +39,11 @@ function stamp(r: ValidationRecorder, id: string, name: string): ValidationRecor
   return r;
 }
 
-for (const scenario of scenariosForCurrentEnv()) {
-  const tags = ['@data', '@story-TLFSIMUP-427-431', ...(scenario.tags || [])].join(' ');
+for (const scenario of scenariosForCurrentEnv()) for (const user of scenario.users.filter((u) => testUsers().includes(u))) {
+  const tags = ['@data', '@story-TLFSIMUP-427-431', `@${user}`, ...(scenario.tags || [])].join(' ');
 
-  test.describe(`${scenario.name} ${tags}`, () => {
-    test.use({ role: scenario.user });
+  test.describe(`${scenario.name} – ${user} user ${tags}`, () => {
+    test.use({ role: user });
     test.describe.configure({ mode: 'serial' });
 
     let expected: ExpectedResult;
