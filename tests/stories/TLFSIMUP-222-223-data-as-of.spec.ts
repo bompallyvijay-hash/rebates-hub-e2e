@@ -63,7 +63,7 @@ for (const user of testUsers()) {
           actual: months.length ? `latest ${formatAsOf(latest!)}${bad.length ? `; not complete: ${bad.map(formatAsOf).join(', ')}` : ''}` : 'no months found' });
       }, { criteria: [`${S} AC5`], continueOnFailure: true });
 
-      await steps.run(`The quarter lists hold ${ui.historyQuarters} consecutive quarters ending with the latest month's quarter`, async () => {
+      await steps.run(`The quarter lists hold ${ui.historyQuarters} consecutive quarters ending with the last complete quarter`, async () => {
         for (const f of ['fromQuarter', 'toQuarter'] as const) {
           const qs = (await hub.filterOptions(f)).map((q) => { try { return normalizeQuarter(q); } catch { return ''; } }).filter(Boolean);
           const idx = [...new Set(qs)].map(quarterIndex).sort((a, b) => a - b);
@@ -71,9 +71,11 @@ for (const user of testUsers()) {
           checks.assert(idx.length === ui.historyQuarters, { kind: 'functional', area: 'History', label: `${f === 'fromQuarter' ? 'From' : 'To'} list: number of quarters`, expected: ui.historyQuarters, actual: idx.length });
           checks.assert(consecutive, { kind: 'functional', area: 'History', label: `${f === 'fromQuarter' ? 'From' : 'To'} list: no gaps`, expected: 'consecutive', actual: consecutive ? 'consecutive' : 'gaps' });
           if (latest) {
-            const want = latest.year * 4 + Math.ceil(latest.month / 3) - 1;
+            // CTE: as of Nov 2026 the newest quarter is Q3 2026 – the quarter holding the as-of month is not complete yet
+            const want = quarterIndex(`${latest.year}Q${Math.ceil(latest.month / 3)}`) - 1;
             const last = idx[idx.length - 1];
-            checks.assert(last === want, { kind: 'functional', area: 'History', label: `${f === 'fromQuarter' ? 'From' : 'To'} list: newest quarter`, expected: `quarter of ${formatAsOf(latest)}`, actual: qs.sort().slice(-1)[0] ?? 'none' });
+            const label = (i: number) => `Q${(i % 4) + 1} ${Math.floor(i / 4)}`;
+            checks.assert(last === want, { kind: 'functional', area: 'History', label: `${f === 'fromQuarter' ? 'From' : 'To'} list: newest quarter`, expected: `${label(want)} (last complete quarter before ${formatAsOf(latest)})`, actual: last !== undefined ? label(last) : 'none' });
           }
         }
       }, { criteria: [`${S} AC4`], continueOnFailure: true });
@@ -85,8 +87,10 @@ for (const user of testUsers()) {
       const before = await hub.readText('cards.totalInvoiced.value').catch(() => '');
       const months = (await hub.filterOptions('asOfMonth')).map((m) => ({ text: m, ym: parseAsOf(m) })).filter((m) => m.ym);
       const current = parseAsOf(scenario!.filters.asOfMonth);
-      const other = months.find((m) => current && (m.ym!.year * 12 + m.ym!.month) === (current.year * 12 + current.month - 1));
-      test.skip(!other, 'The previous month is not in the As-of list');
+      // CTE offers quarterly months (Nov, Aug, May, Feb): take the next older one in the list
+      const ym = (m: { year: number; month: number }) => m.year * 12 + m.month;
+      const other = current ? months.filter((m) => ym(m.ym!) < ym(current)).sort((a, b) => ym(b.ym!) - ym(a.ym!))[0] : undefined;
+      test.skip(!other, 'No earlier month in the As-of list');
       await steps.run(`Select As-of month ${other!.text} and click Apply`, async () => {
         await hub.applyFilters({ asOfMonth: other!.text.replace(/\s*\(.*$/, '') });
       });

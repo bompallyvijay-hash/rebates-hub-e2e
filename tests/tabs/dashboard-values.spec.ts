@@ -82,7 +82,13 @@ for (const scenario of scenariosForCurrentEnv()) for (const user of scenario.use
       }
       await steps.run('Open the Rebates Hub', () => hub.open().then(() => undefined));
       await steps.run(`Select ${describeFilters(scenario.filters)} and click Apply`, async () => {
-        await hub.applyFilters(scenario.filters);
+        // the Rebate ID list shows names – give it the names from the export's Client Name column
+        const rebateNames: Record<string, string> = {};
+        for (const rows of Object.values(src.data.sources)) for (const row of rows) {
+          const id = String(row.rebateId ?? '').trim(), name = String(row.clientName ?? '').trim();
+          if (id && name && !rebateNames[id]) rebateNames[id] = name;
+        }
+        await hub.applyFilters({ ...scenario.filters, rebateNames });
         if (isConfigured('shell.dataAsOf')) {
           const shown = await hub.dataAsOfText();
           r.assert(sameMonth(parseAsOf(shown), src.asOf), {

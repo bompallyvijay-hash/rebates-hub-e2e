@@ -63,7 +63,7 @@ export async function validateScope(
     try {
       const shown = await hub.readBinding(b, rowLabel);
       if (shown === undefined) {
-        recorder.record({ ...base, status: 'failed', note: 'Row or column not found on the dashboard' });
+        recorder.record({ ...base, status: 'failed', note: `Row or column not found on the dashboard – ${await hub.whatTableShows(b)}` });
         continue;
       }
       const parsed = parseDisplayValue(shown);

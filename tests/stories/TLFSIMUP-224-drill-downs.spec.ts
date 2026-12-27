@@ -50,7 +50,9 @@ for (const user of testUsers()) {
           return;
         }
         const rows = await new DataTable(hub.page, table).read();
-        const money = Object.keys(rows[0] || {}).find((c) => rows.some((r) => /\$/.test(r[c] ?? '')));
+        // the bar is adjusted invoices: prefer the "Adjusted" / "Invoiced" column, else the first $ column
+        const moneyCols = Object.keys(rows[0] || {}).filter((c) => rows.some((r) => /\$/.test(r[c] ?? '')));
+        const money = moneyCols.find((c) => /^\s*adjusted\b/i.test(c)) || moneyCols.find((c) => /invoiced/i.test(c)) || moneyCols[0];
         const sum = rows.filter((r) => !/^total$/i.test(Object.values(r)[0] ?? '')).reduce((s, r) => s + (parseDisplayValue(r[money!] ?? '').value ?? 0), 0);
         const diff = Math.abs(sum - barValue);
         checks.record({ kind: 'functional', area: 'Drill-down', label: 'Drill-down total equals the bar', format: 'currency', expected: barValue, actual: sum, difference: sum - barValue,

@@ -1,6 +1,6 @@
 import { test } from '../../src/fixtures/test-fixtures';
 import { requireLocators } from '../../src/pages/BasePage';
-import { scenariosForCurrentEnv } from '../../src/engine/scenarios';
+import { scenariosForCurrentEnv, testUsers } from '../../src/engine/scenarios';
 import { loadUiExpectations } from '../../src/utils/ui-expectations';
 
 const scenario = scenariosForCurrentEnv('internal')[0];
@@ -8,6 +8,7 @@ const ui = loadUiExpectations();
 const CARD_KEYS = ['cards.totalInvoiced.value', 'cards.totalRebateGuarantee.value', 'cards.collectedRebates.value', 'cards.paidRebates.value'];
 
 test.describe('Filters @functional', () => {
+  test.skip(!testUsers().includes('internal'), 'Internal user not selected for this run (Run as)');
   test.skip(!scenario, 'No internal scenario configured for this environment in config/scenarios.yaml');
 
   test('Dashboard loads with all four summary cards populated @smoke', async ({ hub, checks }) => {

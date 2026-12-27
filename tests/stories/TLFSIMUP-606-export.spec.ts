@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import { test } from '../../src/fixtures/test-fixtures';
+import { externalClients, mentions, clientName } from '../../src/utils/external-clients';
 import { requireLocators } from '../../src/pages/BasePage';
 import { loadUiExpectations } from '../../src/utils/ui-expectations';
 import { loadScenarios } from '../../src/engine/scenarios';
@@ -102,8 +103,7 @@ for (const user of testUsers()) {
           if (['fetch', 'xhr'].includes(r.resourceType()) && /export|download|\.pdf|\.pptx?|render|print/i.test(r.url())) { blocked++; return route.abort('failed'); }
           return route.fallback();
         });
-        await hub.openExportMenu();
-        await hub.exportOption('pdf').click();
+        await hub.startExport('pdf');
         await page.waitForTimeout(5000);
       }, { criteria: [`${S} AC7`] });
       await steps.run('A clear error message is shown', async () => {
@@ -126,24 +126,27 @@ for (const user of testUsers()) {
   });
 }
 
-test.describe(`${S} · External user export contains only their client – external user @story-${S}`, () => {
+test.describe(`${S} · External user export contains only the selected client – external user @story-${S}`, () => {
   const scenario = storyScenario('external');
   test.use({ role: 'external' });
   test.skip(!testUsers().includes('external'), 'External user not selected for this run (TEST_USERS)');
   test.skip(!scenario, 'No external scenario runs in this environment (config/scenarios.yaml)');
 
-  test(`An external user's export shows only their own client (AC6) @story-${S}`, async ({ hub, steps, checks }) => {
+  test(`An external user's export shows only the selected client (AC6) @story-${S}`, async ({ hub, steps, checks }) => {
     requireLocators('shell.dashboardReady', 'exportMenu.button');
     await openAndSelect(hub, steps, scenario!);
-    const allowed = (envOptional('EXTERNAL_ALLOWED_CLIENT') || scenario!.filters.masterClient || '').replace(/\s*\(.*$/, '');
-    const others = [...new Set(loadScenarios().map((s) => s.filters.masterClient).filter((c): c is string => !!c && !has(c, allowed)))];
+    // the export covers the client selected on screen; it must not include any other client –
+    // neither another client mapped to the user nor one that isn't mapped at all
+    const selected = clientName(scenario!.filters.masterClient || '');
+    const others = [...new Set([...externalClients(), ...loadScenarios().map((s) => s.filters.masterClient || '')].map(clientName))]
+      .filter((c) => c && !mentions(c, selected) && !mentions(selected, c));
     for (const kind of ['pdf', 'ppt'] as const) {
-      await steps.run(`Export to ${KIND[kind]} – it names ${allowed} and no other client`, async () => {
+      await steps.run(`Export to ${KIND[kind]} – it names ${selected} and no other client`, async () => {
         const { pages } = await exportText(hub, kind);
         const text = pages.join(' ');
         if (!text.trim()) { checks.record({ kind: 'security', area: 'Export', label: `${KIND[kind]} client scope`, status: 'not-run', note: 'No readable text in the file' }); return; }
-        checks.assert(has(text, allowed), { kind: 'security', area: 'Export', label: `${KIND[kind]} names the user's client`, expected: allowed, actual: has(text, allowed) ? 'found' : 'not found' });
-        for (const o of others) checks.assert(!has(text, o.replace(/\s*\(.*$/, '')), { kind: 'security', area: 'Export', label: `${KIND[kind]} does not contain ${o}`, expected: 'absent', actual: has(text, o) ? 'PRESENT' : 'absent' });
+        checks.assert(mentions(text, selected), { kind: 'security', area: 'Export', label: `${KIND[kind]} names the selected client`, expected: selected, actual: mentions(text, selected) ? 'found' : 'not found' });
+        for (const o of others) checks.assert(!mentions(text, o), { kind: 'security', area: 'Export', label: `${KIND[kind]} does not contain ${o}`, expected: 'absent', actual: mentions(text, o) ? 'PRESENT' : 'absent' });
       }, { criteria: [`${S} AC6`], continueOnFailure: true });
     }
   });

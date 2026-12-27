@@ -81,11 +81,16 @@ The application is tested as both kinds of user:
 | User | Sign-in | Settings in `.env.<env>` |
 |---|---|---|
 | **Internal** | email + password, **no code** | `INTERNAL_USERNAME` (password in the password store) |
-| **External** (client) | email + password + **the emailed code, typed by you in the browser** | `EXTERNAL_USERNAME`, `EXTERNAL_ALLOWED_CLIENT` (password in the password store) |
+| **External** (client) | email + password + **the emailed code, typed by you in the browser** | `EXTERNAL_USERNAME`, `EXTERNAL_CLIENTS` (password in the password store) |
 
 When you run tests (`bash run.sh` → 3, 4, 5, 6 or 8), the menu asks **Run as: 1) internal 2) external 3) both**.
 - **Both** runs every dashboard test twice, once per user. The report labels each test "· internal user" or "· external user".
 - **External** sign-in happens only when the external user is selected, and the session is reused for 30 minutes.
+- **Clients mapped to the external user:** list them in `.env.<env>`, separated by `;` – the start of each name is enough:
+  ```
+  EXTERNAL_CLIENTS='CENTRAL STATES H&W FU; HUNTINGTON INGALLS INDUSTRIES INC; SHARP HEALTH PLAN'
+  ```
+  The entitlement test (1045) passes only if the Master client list shows **every** client on this list and **no other**. When the mapping changes, edit this line (or run `bash setup.sh`). The older `EXTERNAL_ALLOWED_CLIENT` setting still works for a single client.
 - **User-specific tests:** entitlements (TLFSIMUP-1045) and the external export check (606 AC6) run only as the external user. The role checks (1051) run for each user with its current role.
 - **Data checks:** each data scenario lists its users in `config/scenarios.yaml` (`users: [internal, external]`).
 
