@@ -4,7 +4,7 @@ import { UserRole, hasFreshSession, login } from '../../src/auth/login';
 import { currentEnv } from '../../config/environments';
 
 /**
- * Signs in once per user role per run (username → password → OTP from Gmail)
+ * Signs in once per user role per run (email → password → the person types the emailed code, if asked)
  * and saves the session in .auth/<env>-<role>.json for all other tests.
  * A session younger than AUTH_REUSE_MINUTES is reused, so a rerun does not
  * trigger another OTP email.

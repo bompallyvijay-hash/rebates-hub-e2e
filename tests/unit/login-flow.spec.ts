@@ -4,7 +4,6 @@ import * as os from 'os';
 import * as path from 'path';
 import { startMockMyPbm, MockMyPbm } from './helpers/mock-mypbm';
 import { authFile, login, restoreSessionStorage, sessionFile } from '../../src/auth/login';
-import { extractOtp } from '../../src/auth/otp-provider';
 import { RebateHubPage } from '../../src/pages/RebateHubPage';
 import { parseDisplayValue } from '../../src/utils/value-parser';
 
@@ -31,17 +30,10 @@ test.afterAll(async () => { await mock?.close(); delete process.env.BASE_URL; })
 
 const fromMock = { getOtp: async () => { for (let i = 0; i < 50 && !mock.lastCode(); i++) await new Promise((r) => setTimeout(r, 100)); return mock.lastCode()!; } };
 
-test('OTP is read from the myPBM email body, not from colour codes in its HTML', () => {
-  const html = `<style>.h{color:#990000}</style><div style="background:#cc0000">Verify your email address</div>
-    <p>Thanks for verifying your someone@gmail.com account!</p><p><b>Your code is: 557564</b></p><p>Sincerely,</p>`;
-  expect(extractOtp(html, /Your code is:?\s*(\d{6})/i)).toBe('557564');
-  expect(extractOtp('Your code is 123456', /Your code is:?\s*(\d{6})/i)).toBe('123456');
-});
-
 test('signs in through Email → Password → Get Code → Verify Code → Continue and saves the session', async ({ page }) => {
   const steps: string[] = [];
   await login(page, 'internal', { otpProvider: fromMock, log: (m) => steps.push(m) });
-  expect(steps).toEqual(['email entered', 'email + password entered', `verification code requested for ${EMAIL}`, 'code entered', 'email verified – continuing', 'signed in – dashboard is open']);
+  expect(steps).toEqual(['email entered', 'email + password entered', `verification code requested – it is emailed to ${EMAIL}`, 'code entered', 'email verified – continuing', 'signed in – dashboard is open']);
   expect(fs.existsSync(authFile('internal'))).toBe(true);
   const saved = JSON.parse(fs.readFileSync(sessionFile('internal'), 'utf8'));
   expect(Object.keys(saved.items)).toContain('msal.token');
@@ -130,11 +122,10 @@ test('still signs in when the Sign In button cannot be recognised (types the ema
   await page.evaluate(() => localStorage.removeItem('btn'));
 });
 
-test('manual mode: waits while the person types the code into the browser, then continues', async ({ page }) => {
+test('waits while the person types the emailed code into the browser, then continues', async ({ page }) => {
   process.env.AUTH_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'auth-'));
-  process.env.OTP_PROVIDER = 'manual';
   const steps: string[] = [];
-  const signIn = login(page, 'internal', { log: (m) => steps.push(m) });      // no otpProvider → manual
+  const signIn = login(page, 'internal', { log: (m) => steps.push(m) });      // real behaviour: the person types the code
   // the "person": waits for the code box, types the emailed code, clicks Verify code
   const box = page.getByRole('textbox', { name: /verification code/i });
   await box.waitFor({ state: 'visible', timeout: 30_000 });
@@ -142,7 +133,6 @@ test('manual mode: waits while the person types the code into the browser, then 
   await box.fill(mock.lastCode()!);
   await page.getByRole('button', { name: /verify code/i }).click();
   await signIn;
-  delete process.env.OTP_PROVIDER;
   expect(steps.some((m) => m.includes('TYPE THE 6-DIGIT CODE'))).toBe(true);
   expect(steps).toContain('code accepted');
   expect(steps[steps.length - 1]).toBe('signed in – dashboard is open');

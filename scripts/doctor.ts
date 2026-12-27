@@ -70,18 +70,11 @@ for (const role of ['INTERNAL', 'EXTERNAL'] as const) {
   else ok(`${role.toLowerCase()} login URL: ${url}`);
 }
 
-section('5. Verification code (OTP)');
-const provider = (envOptional('OTP_PROVIDER') || 'gmail-api').toLowerCase();
-if (provider === 'manual') ok('OTP_PROVIDER=manual – you type the emailed code into the browser during sign-in');
-else if (provider === 'imap') {
-  placeholder(envOptional('IMAP_USER')) || placeholder(envOptional('IMAP_APP_PASSWORD'))
-    ? bad('OTP_PROVIDER=imap but IMAP_USER / IMAP_APP_PASSWORD are not set', 'create a Gmail App Password (myaccount.google.com/apppasswords) and fill both in, or use OTP_PROVIDER=manual')
-    : ok(`IMAP mailbox: ${envOptional('IMAP_USER')}`);
-} else if (provider === 'gmail-api') {
-  ['GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN'].some((k) => placeholder(envOptional(k)))
-    ? bad('OTP_PROVIDER=gmail-api but GMAIL_CLIENT_ID / SECRET / REFRESH_TOKEN are not all set', 'easiest: OTP_PROVIDER=manual (or imap with an App Password) in .env.' + envName)
-    : ok('Gmail API credentials set');
-} else bad(`OTP_PROVIDER=${provider} is not known`, 'use manual, imap or gmail-api');
+section('5. Verification code');
+ok('When the sign-in page asks for a code, you type it into the browser – no mailbox is read');
+const leftovers = ['OTP_PROVIDER', 'IMAP_USER', 'IMAP_APP_PASSWORD', 'GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN', 'OTP_MAILBOX'].filter((k) => envOptional(k));
+if (leftovers.some((k) => /PASSWORD|SECRET|TOKEN/.test(k))) bad(`.env.${envName} still holds mailbox credentials (${leftovers.join(', ')}) that are no longer used`, `delete those lines from .env.${envName} and revoke the Gmail App Password / OAuth token in your Google account`);
+else if (leftovers.length) note(`old settings no longer used: ${leftovers.join(', ')} – you can delete them from .env.${envName}`);
 
 section('6. Source Excel (data/source)');
 const scenarios = loadScenarios().filter((s) => s.envs.includes(envName));

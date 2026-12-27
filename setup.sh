@@ -82,17 +82,6 @@ if [ "$WRITE" = yes ]; then
   EU=$(ask "  Email []:")
   EP=""
   if [ -n "$EU" ]; then while true; do EP=$(secret "Password (not shown):"); [ -n "$EP" ] && break; done; fi
-  echo "  The verification code emailed at sign-in can be:"
-  echo "    1) typed by you into the browser when it asks (simplest)"
-  echo "    2) read from Gmail automatically (needs a Gmail App Password: myaccount.google.com/apppasswords)"
-  OTP=$(ask "  Choose 1 or 2 [1]:")
-  IMAPU=""; IMAPP=""; PROVIDER=manual
-  if [ "$OTP" = "2" ]; then
-    PROVIDER=imap
-    IMAPU=$(ask "  Gmail address that receives the codes [$IU]:"); IMAPU=${IMAPU:-$IU}
-    IMAPP=$(secret "Its 16-letter App Password (not shown):")
-    IMAPP=$(printf '%s' "$IMAPP" | tr -d ' ')
-  fi
   {
     echo "# Created by setup.sh on $(date '+%Y-%m-%d %H:%M'). Run 'bash setup.sh' again to change."
     echo "TEST_ENV=$ENVN"
@@ -103,12 +92,7 @@ if [ "$WRITE" = yes ]; then
     echo "EXTERNAL_USERNAME=$(q "$EU")"
     echo "EXTERNAL_PASSWORD=$(q "$EP")"
     echo "EXTERNAL_ALLOWED_CLIENT='CENTRAL STATES H&W FU'"
-    echo "OTP_PROVIDER=$PROVIDER"
-    echo "IMAP_USER=$(q "$IMAPU")"
-    echo "IMAP_APP_PASSWORD=$(q "$IMAPP")"
-    echo "OTP_FROM=msonlineservicesteam@microsoftonline.com"
-    echo "OTP_SUBJECT_CONTAINS='myPBM NonProd account email verification code'"
-    echo "OTP_REGEX='Your code is:?\\s*(\\d{6})'"
+    echo "# Verification code: type it into the browser when asked (no mailbox is read). Seconds allowed:"
     echo "OTP_TIMEOUT_SECONDS=300"
   } > ".env.$ENVN"
   chmod 600 ".env.$ENVN"

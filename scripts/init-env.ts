@@ -33,14 +33,8 @@ EXTERNAL_USERNAME=CHANGE_ME
 EXTERNAL_PASSWORD=CHANGE_ME
 EXTERNAL_ALLOWED_CLIENT=CENTRAL STATES H&W FU
 
-# Verification code: manual = type it in Terminal when asked.
-# For unattended runs use imap + a Gmail App Password (myaccount.google.com/apppasswords).
-OTP_PROVIDER=manual
-IMAP_USER=
-IMAP_APP_PASSWORD=
-OTP_FROM=msonlineservicesteam@microsoftonline.com
-OTP_SUBJECT_CONTAINS=myPBM NonProd account email verification code
-OTP_REGEX=Your code is:?\\s*(\\d{6})
-OTP_TIMEOUT_SECONDS=120
+# Verification code: when the sign-in page asks for it, type the emailed code into the
+# browser yourself – the tests never read any mailbox. Minutes allowed for typing it:
+OTP_TIMEOUT_SECONDS=300
 `);
 console.log(`Created .env.${name}. Next:\n  1. open -a "Visual Studio Code" .env.${name}   (replace every CHANGE_ME, save)\n  2. TEST_ENV=${name} npm run doctor`);

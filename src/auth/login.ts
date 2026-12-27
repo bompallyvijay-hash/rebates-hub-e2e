@@ -5,7 +5,6 @@ import { currentEnv } from '../../config/environments';
 import { PROJECT_ROOT, env, envNumber, envOptional } from '../utils/env';
 import { isConfigured, selectorFor } from '../pages/BasePage';
 import { LOGIN_FALLBACK } from '../locators/rebate-hub.locators';
-import { OtpProvider, createOtpProvider } from './otp-provider';
 
 export type UserRole = 'internal' | 'external';
 
@@ -32,8 +31,6 @@ export function credentialsFor(role: UserRole) {
   return {
     username,
     password: env(`${p}_PASSWORD`),
-    // myPBM sends the code to the sign-in email itself, so that is the default mailbox
-    mailbox: envOptional(`${p}_OTP_MAILBOX`) || envOptional('OTP_MAILBOX') || username,
   };
 }
 
@@ -53,8 +50,11 @@ export async function restoreSessionStorage(context: BrowserContext, role: UserR
 type Step = 'app' | 'error' | 'enterCode' | 'sendCode' | 'verified' | 'signIn' | 'loading';
 
 export interface LoginOptions {
-  /** Inject an OTP reader (tests); defaults to OTP_PROVIDER from .env */
-  otpProvider?: OtpProvider;
+  /**
+   * OFFLINE SELF-TESTS ONLY: hands over the code shown by the local replica.
+   * Real runs never read any mailbox – the person types the emailed code into the browser.
+   */
+  otpProvider?: { getOtp(): Promise<string> };
   /** Progress messages (shown in the setup step output) */
   log?: (msg: string) => void;
 }
@@ -110,7 +110,7 @@ async function currentStep(page: Page, appOrigin: string): Promise<Step> {
  * Signs in to myPBM (Azure AD B2C) and stores the session for the tests:
  *
  *   Email → Sign In → Password → Sign In → "Verification Required"
- *   → Get Code → code from Gmail → Verify Code → Continue → myInsights
+ *   → Get Code → the person types the emailed code → Verify Code → Continue → myInsights
  *
  * Each pass looks at which screen is showing and does the next action, so the
  * flow still works if B2C skips a screen (e.g. email and password on one page,
@@ -129,9 +129,7 @@ export async function login(page: Page, role: UserRole, opts: LoginOptions = {})
 
   const deadline = Date.now() + envNumber('LOGIN_TIMEOUT_SECONDS', 300) * 1000;
   const seen: Record<string, number> = {};
-  let codeRequestedAt: Date | null = null;
   let passwordSent = false;
-  let resent = false;
   let unknownSince = 0;
   let reported = false;
 
@@ -183,43 +181,27 @@ export async function login(page: Page, role: UserRole, opts: LoginOptions = {})
         break;
       }
       case 'sendCode': {
-        codeRequestedAt = new Date();
         await l('getCode').click();
-        log(`verification code requested for ${creds.mailbox}`);
+        log(`verification code requested – it is emailed to ${creds.username}`);
         break;
       }
       case 'enterCode': {
-        // MANUAL: the person types the code into the browser (a Playwright test cannot read the
-        // Terminal keyboard), and the script waits until the page moves on.
-        if (!opts.otpProvider && (envOptional('OTP_PROVIDER') || 'gmail-api').toLowerCase() === 'manual') {
-          const waitMin = Math.round(envNumber('OTP_TIMEOUT_SECONDS', 300) / 60);
-          log(`>>> TYPE THE 6-DIGIT CODE from the email to ${creds.mailbox} INTO THE BROWSER and click "Verify code" (waiting up to ${waitMin} min)`);
-          const until = Date.now() + envNumber('OTP_TIMEOUT_SECONDS', 300) * 1000;
-          let now: Step = step;
-          while (Date.now() < until && (now = await currentStep(page, appOrigin)) === 'enterCode') await page.waitForTimeout(1000);
-          if (now === 'enterCode') throw new Error('No code was entered in the browser in time – run the sign-in again');
-          log('code accepted');
-          seen[step]--;
+        if (opts.otpProvider) {          // offline self-test: the replica supplies the code
+          await l('codeInput').fill(await opts.otpProvider.getOtp());
+          await l('verifyCode').click();
+          log('code entered');
           break;
         }
-        // If B2C sent the code without a "Get Code" click, accept mails from the last 2 minutes
-        const since = codeRequestedAt ?? new Date(Date.now() - 120_000);
-        const reader = opts.otpProvider ?? createOtpProvider();
-        let code: string;
-        try {
-          code = await reader.getOtp({ mailbox: creds.mailbox, since });
-        } catch (e) {
-          if (resent || !(await vis(l('getNewCode')))) throw e;
-          log('no code arrived – clicking "Get New Code" once');
-          resent = true;
-          codeRequestedAt = new Date();
-          await l('getNewCode').click();
-          seen[step]--;
-          break;
-        }
-        await l('codeInput').fill(code);
-        await l('verifyCode').click();
-        log('code entered');
+        // The person types the emailed code into the browser (no mailbox is ever read);
+        // the script waits until the page moves on. Internal users who are not asked for a code skip this.
+        const waitSec = envNumber('OTP_TIMEOUT_SECONDS', 300);
+        log(`>>> TYPE THE 6-DIGIT CODE emailed to ${creds.username} INTO THE BROWSER and click "Verify code" (waiting up to ${Math.round(waitSec / 60)} min)`);
+        const until = Date.now() + waitSec * 1000;
+        let now: Step = step;
+        while (Date.now() < until && (now = await currentStep(page, appOrigin)) === 'enterCode') await page.waitForTimeout(1000);
+        if (now === 'enterCode') throw new Error('No code was entered in the browser in time – run the sign-in again');
+        log('code accepted');
+        seen[step]--;
         break;
       }
       case 'verified': {

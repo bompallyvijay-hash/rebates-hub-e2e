@@ -12,7 +12,7 @@ It signs in with the emailed one-time passcode, compares every dashboard value w
 | Test scenarios (client, filters, source file, env) | `config/scenarios.yaml` |
 | Agreed UI text from Figma (titles, legends) | `config/ui-expectations.yaml` |
 | Locators (**fill these in**) | `src/locators/rebate-hub.locators.ts` |
-| Credentials and OTP mailbox | `.env.<env>` (written by `bash setup.sh`) |
+| Users and passwords | `.env.<env>` (written by `bash setup.sh`) |
 | Business report | `reports/business/index.html` and `.xlsx` |
 
 **New here? Follow section 1: `bash setup.sh`, then `bash run.sh`.**
@@ -37,8 +37,7 @@ It installs Node.js packages and the browser, then asks:
 1. which environment (qa, qa1, dev1, cte, cte1)
 2. your myPBM email and password. The password is not shown as you type, and it's saved only on this Mac in `.env.<env>`.
 3. an external (client) user, if you have one. Press Enter to skip.
-4. how to get the emailed code: **1** = you type it into the browser (simplest), **2** = read from Gmail automatically
-5. whether to copy the Rx Navigator exports it finds in Downloads into `data/source`
+4. whether to copy the Rx Navigator exports it finds in Downloads into `data/source`
 
 It ends with a check list. **"Ready."** means you can run. Any **✗** line says exactly what to fix. Run `bash setup.sh` again anytime to change settings or add another environment.
 
@@ -151,33 +150,23 @@ Tests whose locators aren't filled in yet show as **Not run – not configured**
 
 ---
 
-## 3. Sign-in and the Gmail OTP
+## 3. Sign-in and the verification code
 
-`tests/setup/auth.setup.ts` signs in once per user role and saves the session to `.auth/<env>-<role>.json` (cookies) and `.auth/<env>-<role>.session.json` (the app's sessionStorage, where the sign-in token may live). Sessions younger than `AUTH_REUSE_MINUTES` (default 30) are reused, so reruns don't trigger a new code. Set `FORCE_LOGIN=true` to sign in again. If a saved session has expired, tests stop with "The saved session has expired … run again with FORCE_LOGIN=true".
+`tests/setup/auth.setup.ts` signs in once per user role and saves the session to `.auth/<env>-<role>.json` (cookies) and `.auth/<env>-<role>.session.json` (the app's sessionStorage, where the sign-in token may live). Sessions younger than `AUTH_REUSE_MINUTES` (default 30) are reused, so reruns don't ask for a new code. Set `FORCE_LOGIN=true` to sign in again. If a saved session has expired, tests stop with "The saved session has expired … run again with FORCE_LOGIN=true".
 
-**The myPBM sign-in (Azure AD B2C, `ngamypbmnonprod.b2clogin.com`)** – opening the dashboard redirects there:
+**The myPBM sign-in (Azure AD B2C, `ngamypbmnonprod.b2clogin.com`)**: opening the dashboard redirects there.
 
-| Screen | What the framework does |
+| Screen | What happens |
 |---|---|
-| Sign In – Email Address | types `INTERNAL_USERNAME`, clicks **Sign In** |
-| Sign In – Password | types `INTERNAL_PASSWORD`, clicks **Sign In** |
-| Verification Required | clicks **Get Code** and notes the time |
-| Verification Code | reads the code from Gmail, types it, clicks **Verify Code** (if no mail arrives it clicks **Get New Code** once) |
-| Email address verified | clicks **Continue** → myInsights → Rebates Hub |
+| Sign In – Email Address | the script types the user's email and clicks **Sign In** |
+| Sign In – Password | the script types the password and clicks **Sign In** |
+| Verification Required | the script clicks **Send verification code** |
+| Verification Code | **you** type the emailed code into the browser and click **Verify code**. Terminal shows `>>> TYPE THE 6-DIGIT CODE … INTO THE BROWSER` and the script waits (up to `OTP_TIMEOUT_SECONDS`, default 300) |
+| Email address verified | the script clicks **Continue** → myInsights → Rebates Hub |
 
-Each step looks at which screen is showing before acting, so it still works if a screen is skipped (e.g. no verification step) or email and password are on one page. A B2C error (wrong password, wrong code) stops the run with that message.
+**No mailbox is ever read.** The framework has no Gmail or IMAP access, stores no mailbox credentials and never sees the code. Internal users who aren't asked for a code (no verification screen) go straight through. Each step looks at which screen is showing before acting, so skipped screens are fine. A sign-in error (wrong password, wrong code) stops the run with that message.
 
-**The code email** (seen 20 Dec 2026): from *Microsoft on behalf of myPBM NonProd* `<msonlineservicesteam@microsoftonline.com>`, subject *myPBM NonProd account email verification code*, body *Your code is: 557564*. The defaults in `.env.example` match this. The code goes to the sign-in email itself, so `OTP_MAILBOX` is only needed if that ever changes.
-
-Only mails received **after** the Get Code click are accepted and the newest one wins. That matters because Gmail groups all these mails into one conversation with the same subject, and an older code in the same thread is otherwise easy to pick up by mistake. `<style>` blocks are ignored, so colour codes such as `#990000` are never mistaken for a code.
-
-Choose how the code is read with `OTP_PROVIDER`:
-
-| Provider | When | Setup |
-|---|---|---|
-| `gmail-api` (recommended) | Any Gmail account, works with 2-Step Verification | Google Cloud project, enable Gmail API, OAuth client (Desktop app). Put `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` in `.env`, run `npm run gmail:token` once and paste the printed `GMAIL_REFRESH_TOKEN`. Read-only scope. |
-| `imap` | Simple setups | Gmail 2-Step Verification, create an **App Password**, set `IMAP_USER` / `IMAP_APP_PASSWORD`. |
-| `manual` | Debugging | Type the code in the terminal (`HEADLESS=false`). |
+Because a person types the code, sign-in needs someone at the screen (`HEADLESS=false`). After that, test runs reuse the saved session for 30 minutes without asking again.
 
 **Offline self-test:** `npm run test:unit` also runs `tests/unit/login-flow.spec.ts`, which drives a local copy of these screens (and a mini dashboard) to prove the sign-in steps, session reuse, filters and the screenshot-based locators. No real account is used.
 
@@ -277,7 +266,7 @@ External (Apigee) login URLs are `TODO` in `config/environments.ts`.
 
 ```
 config/            environments, formulas, column mapping, scenarios, UI expectations
-src/auth/          login flow + Gmail/IMAP OTP readers
+src/auth/          myPBM sign-in flow (you type the verification code)
 src/engine/        Excel reader, formula engine, data validator, scenario loader, check recorder
 src/pages/         RebateHubPage + DataTable / ChartPanel components, BasePage (locator lookup)
 src/locators/      all selectors (screenshot-based defaults + TODO placeholders)
@@ -289,7 +278,7 @@ tests/functional/  filters, navigation & drill-down, export, accessibility
 tests/security/    external user and session tests
 tests/performance/ SLA timings
 tests/unit/        offline self-tests of the framework
-scripts/           gmail-token, print-expected, open report
+scripts/           setup checker, print-expected, open report, offline self-test
 ```
 
 ## 9. CI
@@ -307,8 +296,8 @@ Publish `reports/business/` (HTML and Excel) and `reports/junit/results.xml` as 
 
 | Symptom | Fix |
 |---|---|
-| All UI tests show *No signed-in session* | Check credentials and OTP settings, then run `FORCE_LOGIN=true HEADLESS=false npx playwright test --project=setup` |
-| *Timed out waiting for OTP email* | Check `OTP_MAILBOX` / plus-address, `OTP_FROM`, `OTP_SUBJECT_CONTAINS`; try `OTP_PROVIDER=manual` to confirm the rest of the flow |
+| All UI tests show *No signed-in session* | Check the users and passwords (`bash run.sh` → d), then sign in again (`bash run.sh` → 1 or 2) |
+| *No code was entered in the browser in time* | Run the sign-in again and type the emailed code into the browser's Verification Code box |
 | *Source Excel not found* | Put the file in `data/source/` or fix `file:` in `config/scenarios.yaml` |
 | *header … not found, using column X* warning | Update the header regex in `config/column-mapping.yaml` |
 | A value fails only by rounding | Check `format`/`tolerance` in `formulas.yaml`; the report shows the formula with the real numbers |
