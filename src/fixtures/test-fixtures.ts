@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import { RebateHubPage } from '../pages/RebateHubPage';
 import { FormulaEngine } from '../engine/formula-engine';
 import { ValidationRecorder } from '../engine/validation-recorder';
+import { StepRunner } from '../engine/step-runner';
 import { UserRole, authFile, restoreSessionStorage } from '../auth/login';
 import { currentEnv } from '../../config/environments';
 
@@ -13,6 +14,8 @@ type Fixtures = {
   engine: FormulaEngine;
   /** Records checks for the business report; flushed automatically after each test. */
   checks: ValidationRecorder;
+  /** Plain-English steps for the business report (see src/engine/step-runner.ts). */
+  steps: StepRunner;
 };
 
 export const test = base.extend<Fixtures>({
@@ -40,6 +43,12 @@ export const test = base.extend<Fixtures>({
     const r = new ValidationRecorder(testInfo);
     await use(r);
     await r.flush();
+  },
+
+  steps: async ({ checks, page }, use, testInfo) => {
+    const s = new StepRunner(testInfo, checks, page);
+    await use(s);
+    await s.flush();
   },
 });
 

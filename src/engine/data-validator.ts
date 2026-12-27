@@ -23,13 +23,18 @@ function describeBinding(b: UiBinding, rowLabel?: string): string {
  * Compares every UI binding of every metric in the given scope with the
  * expected value from the formula engine, and records one check per binding.
  */
+/** Where a binding is shown: its tab, or 'tiles' for the KPI tiles above every tab. */
+export const tabOf = (b: UiBinding): string => b.tab || 'tiles';
+
 export async function validateScope(
   hub: RebateHubPage,
   engine: FormulaEngine,
   expected: ExpectedResult,
   scope: Scope,
   recorder: ValidationRecorder,
-): Promise<void> {
+  /** only check values shown on this tab ('tiles', 'overview', 'invoiced', …) */
+  onlyTab?: string,
+): Promise<number> {
   const metrics = engine.metrics.filter((m) => m.enabled && !m.helper && m.scope === scope && m.ui.length);
 
   const units: { metric: MetricDef; rowLabel?: string; exp: ExpectedValue }[] = [];
@@ -40,11 +45,12 @@ export async function validateScope(
   // group by tab so we switch tabs as little as possible
   const order = ['overview', 'invoiced', 'rebateGuarantee', 'collected', 'paid'];
   const work = units.flatMap((u) => u.metric.ui.map((b) => ({ ...u, b })))
+    .filter((w) => !onlyTab || tabOf(w.b) === onlyTab)
     .sort((a, z) => order.indexOf(a.b.tab || 'overview') - order.indexOf(z.b.tab || 'overview'));
 
   for (const { metric, rowLabel, exp, b } of work) {
     const base = {
-      kind: 'data' as const, area: metric.area, scope, metricId: metric.id, label: metric.label, rowLabel,
+      kind: 'data' as const, area: metric.area, scope, metricId: metric.id, label: metric.label, rowLabel, tab: tabOf(b),
       uiSource: describeBinding(b, rowLabel), formula: exp?.working, ref: metric.ref, format: metric.format,
       expected: exp?.value ?? null, tolerance: metric.tolerance,
     };
@@ -70,6 +76,7 @@ export async function validateScope(
       recorder.record({ ...base, status: 'failed', note: `Could not read value: ${(e as Error).message.split('\n')[0]}` });
     }
   }
+  return work.length;
 }
 
 /** Records the source-file integrity checks (no browser needed). */

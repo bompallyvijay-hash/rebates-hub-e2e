@@ -1,0 +1,40 @@
+# =============================================================================
+#  ROLES (TLFSIMUP-1051) – what each role may do on the Rebate Executive Dashboard
+#
+#  The role tests ask: "which role does this user have RIGHT NOW?" and check the
+#  dashboard behaves exactly as that role allows. Tell the run the current role:
+#     .env.<env>:   INTERNAL_ROLE=MIS_REBATE_REPORTING_ARCHITECT
+#                   EXTERNAL_ROLE=MIS_CLIENT_REBATE_VIEWER
+#  (bash run.sh asks for it too). Change the role in the admin tool, then run again.
+#
+#  true = must be available, false = must NOT be available,
+#  null = not stated in the story – the test records what it saw, without pass/fail.
+# =============================================================================
+roles:
+  MIS_REBATE_REPORTING_ARCHITECT:
+    description: Report architect – internal users who create/edit and view the rebates dashboard
+    viewDashboard: true
+    export: true
+    feedback: null
+    build: true
+
+  MIS_CLIENT_REBATE_VIEWER:
+    description: View-only – external users (clients) and anyone who does not need create/edit
+    viewDashboard: true
+    export: true
+    feedback: true
+    build: false
+
+  MIS_OPS_ANALYST:
+    description: Operations analyst – rebate report, certified report, landing page
+    viewDashboard: null     # the story does not list the executive dashboard for this role – confirm
+    export: null
+    feedback: null
+    build: false
+
+  MIS_OPS_REPORT_ARCHITECT:
+    description: Operations report architect – rebate report, certified report, certify for use, landing page
+    viewDashboard: null     # not listed in the story – confirm
+    export: null
+    feedback: null
+    build: false

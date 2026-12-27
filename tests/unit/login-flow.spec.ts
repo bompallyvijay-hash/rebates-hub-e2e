@@ -83,14 +83,14 @@ test('a saved session opens the dashboard without signing in again (sessionStora
   expect(await read('cards.paidRebates.pctCollected')).toBeCloseTo(1.478, 3);
   expect(await read('cards.paidRebates.dueNotYetDistributed')).toBeCloseTo(746e3, -2);
 
-  // table after its heading, and a chart's "View data" table
+  // table after its heading, and a chart's "View data" table (both on the Invoiced tab)
+  await hub.selectTab('invoiced');
   const detail = await hub.readTable('invoicedDetail');
   expect(detail.find((r) => r['Quarter'] === 'Total')?.['Adjusted invoices']).toBe('$333,130,111.83');
   const vd = await hub.readViewData('invoicedTrend');
   expect(vd[0]['Total invoiced']).toBe('$108,104,829.22');
 
-  // tab, card button, canvas drill-down (2nd bar → 2026Q2) and Close
-  await hub.selectTab('invoiced');
+  // canvas drill-down (2nd bar → 2026Q2) and Close
   await hub.drillIntoBar('invoicedTrend', 1);
   await expect(page.locator('#drillTitle')).toHaveText('2026Q2 Invoiced');
   await hub.drillBack();

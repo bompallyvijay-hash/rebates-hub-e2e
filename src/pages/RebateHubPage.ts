@@ -4,6 +4,7 @@ import { BasePage, isConfigured, selectorFor } from './BasePage';
 import { ChartPanel } from './components/ChartPanel';
 import { DataTable, TableRow } from './components/DataTable';
 import type { UiBinding } from '../engine/formula-engine';
+import { parseAsOf, sameMonth } from '../engine/as-of';
 
 export type TabName = 'overview' | 'invoiced' | 'rebateGuarantee' | 'collected' | 'paid';
 
@@ -17,7 +18,7 @@ export interface DashboardFilters {
 
 export class RebateHubPage extends BasePage {
   private tableCache = new Map<string, TableRow[]>();
-  private currentTab: TabName = 'overview';
+  private currentTab: TabName | undefined = 'overview';
 
   constructor(page: Page) { super(page); }
 
@@ -44,6 +45,55 @@ export class RebateHubPage extends BasePage {
     if (isConfigured('shell.dashboardReady')) {
       await this.loc('shell.dashboardReady').first().waitFor({ state: 'visible', timeout: 90_000 });
     }
+  }
+
+  /** Forget which tab is open (after something else, e.g. a KPI tile, switched it). */
+  forgetTab(): void { this.currentTab = undefined; this.tableCache.clear(); }
+
+  /** Tab names in screen order, and the one that is selected. */
+  async tabs(): Promise<{ names: string[]; selected?: string }> {
+    const tabs = this.page.getByRole('tab').locator('visible=true');
+    const names = (await tabs.allInnerTexts()).map((t) => t.trim()).filter(Boolean);
+    let selected: string | undefined;
+    for (let i = 0; i < await tabs.count(); i++) {
+      if ((await tabs.nth(i).getAttribute('aria-selected')) === 'true') selected = (await tabs.nth(i).innerText()).trim();
+    }
+    return { names, selected };
+  }
+
+  /** A KPI tile (cards.<key>.root) and whether it looks highlighted (aria-pressed/selected/current or an active/selected class). */
+  tile(cardKey: string): Locator { return this.loc(`cards.${cardKey}.root`).first(); }
+  async isTileHighlighted(cardKey: string): Promise<boolean> {
+    return this.tile(cardKey).evaluate((el) => {
+      const on = (v: string | null) => v === 'true' || v === 'page' || v === 'step';
+      if (on(el.getAttribute('aria-pressed')) || on(el.getAttribute('aria-selected')) || on(el.getAttribute('aria-current'))) return true;
+      const cls = (n: Element | null) => (n?.getAttribute('class') || '');
+      return /\b(active|selected|highlight\w*|is-selected|is-active)\b/i.test(cls(el) + ' ' + cls(el.firstElementChild));
+    });
+  }
+
+  /** Visible options of a filter's list (opens it, reads, closes it). */
+  async filterOptions(filter: 'masterClient' | 'rebateId' | 'asOfMonth' | 'fromQuarter' | 'toQuarter'): Promise<string[]> {
+    const trigger = this.loc(`filters.${filter}.trigger`).first();
+    if (await this.isNativeSelect(trigger)) return (await trigger.locator('option').allInnerTexts()).map((t) => t.trim());
+    await trigger.click();
+    const p = this.page;
+    const role = filter === 'rebateId' ? 'button' : 'checkbox';
+    await p.getByRole(role).locator('visible=true').first().waitFor({ timeout: 15_000 }).catch(() => undefined);
+    const items = p.getByRole(role).locator('visible=true');
+    const names: string[] = [];
+    for (let i = 0; i < await items.count(); i++) {
+      const n = ((await items.nth(i).getAttribute('aria-label')) || (await items.nth(i).evaluate((e) => (e.closest('label') || e).textContent || ''))).trim();
+      if (n && !/^(select all|apply|clear|close|export|give feedback)$/i.test(n)) names.push(n.replace(/\s+/g, ' '));
+    }
+    await this.closeList();
+    return [...new Set(names)];
+  }
+
+  /** The visible error message, if any (shell.errorBanner, or any alert / error-looking text). */
+  errorMessage(): Locator {
+    const own = isConfigured('shell.errorBanner') ? this.loc('shell.errorBanner') : this.page.getByRole('alert');
+    return own.or(this.page.getByText(/something went wrong|unable to (load|retrieve)|could not (load|be)|error (loading|occurred)|try again/i)).locator('visible=true').first();
   }
 
   async selectTab(tab: TabName): Promise<void> {
@@ -131,11 +181,19 @@ export class RebateHubPage extends BasePage {
     if (f.fromQuarter) await this.pick('fromQuarter', f.fromQuarter);
     if (f.toQuarter) await this.pick('toQuarter', f.toQuarter);
     if (!clickApply) return 0;
+    // The previous "Data as of …" stays on screen while new data loads, so wait until it shows the selected month
+    const wantMonth = parseAsOf(f.asOfMonth ?? (await this.filterText('asOfMonth').catch(() => '')));
     const t = Date.now();
     await this.loc('filters.apply').first().click();
     await this.waitUntilReady();
     if (isConfigured('shell.dataLoaded')) await this.loc('shell.dataLoaded').first().waitFor({ state: 'visible', timeout: 90_000 });
+    if (wantMonth && isConfigured('shell.dataAsOf')) {
+      const until = Date.now() + 90_000;
+      while (Date.now() < until && !sameMonth(parseAsOf(await this.dataAsOfText().catch(() => '')), wantMonth)) await this.page.waitForTimeout(250);
+    }
+    await this.waitForIdle();
     this.tableCache.clear();
+    this.currentTab = undefined;
     return (Date.now() - t) / 1000;
   }
 
@@ -186,12 +244,25 @@ export class RebateHubPage extends BasePage {
   }
 
   // ---------------------------------------------------------------- export & drill
-  async export(kind: 'pdf' | 'ppt'): Promise<{ download: Download; seconds: number }> {
+  /** The Export menu option for a format: exportMenu.pdf / .ppt, or any visible menu item / button / option named PDF or PowerPoint. */
+  exportOption(kind: 'pdf' | 'ppt'): Locator {
+    if (isConfigured(`exportMenu.${kind}`)) return this.loc(`exportMenu.${kind}`).locator('visible=true').first();
+    const name = kind === 'pdf' ? /\bpdf\b/i : /power\s*point|\bpptx?\b/i;
+    const p = this.page;
+    return p.getByRole('menuitem', { name }).or(p.getByRole('menuitemradio', { name })).or(p.getByRole('option', { name }))
+      .or(p.getByRole('radio', { name })).or(p.getByRole('button', { name })).or(p.getByRole('link', { name })).locator('visible=true').first();
+  }
+
+  async openExportMenu(): Promise<void> {
     await this.loc('exportMenu.button').first().click();
+  }
+
+  async export(kind: 'pdf' | 'ppt'): Promise<{ download: Download; seconds: number }> {
+    await this.openExportMenu();
     const t = Date.now();
     const [download] = await Promise.all([
       this.page.waitForEvent('download', { timeout: 120_000 }),
-      this.loc(`exportMenu.${kind}`).first().click(),
+      this.exportOption(kind).click(),
     ]);
     await download.path();
     return { download, seconds: (Date.now() - t) / 1000 };
@@ -205,6 +276,14 @@ export class RebateHubPage extends BasePage {
     await this.loc('drill.title').first().waitFor({ state: 'visible' });
     await this.waitForIdle();
     return (Date.now() - t) / 1000;
+  }
+
+  /** The open drill-down: drill.panel if configured, else the nearest container of the drill-down title that also holds Close. */
+  drillPanel(): Locator {
+    if (isConfigured('drill.panel')) return this.loc('drill.panel').first();
+    const dialog = this.page.getByRole('dialog').locator('visible=true');
+    const around = this.loc('drill.title').first().locator('xpath=ancestor::*[.//button[normalize-space()="Close" or @aria-label="Close"]][1]');
+    return dialog.or(around).first();
   }
 
   async drillBack(): Promise<void> {

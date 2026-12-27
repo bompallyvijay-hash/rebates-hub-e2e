@@ -3,6 +3,8 @@ import ExcelJS from 'exceljs';
 import * as fs from 'fs';
 import * as path from 'path';
 import { ATTACHMENT_NAME, ValidationCheck } from '../engine/validation-recorder';
+import { BusinessStep, STEPS_ATTACHMENT } from '../engine/step-runner';
+import { Story, loadStories } from '../engine/stories';
 import { formatValue } from '../utils/value-parser';
 import { ENVIRONMENTS } from '../../config/environments';
 
@@ -28,20 +30,45 @@ interface TestRow {
   skipReason?: string;
   checks: ValidationCheck[];
   screenshots: string[];
+  /** plain-English steps (StepRunner) */
+  steps: BusinessStep[];
+  /** step index → screenshot path */
+  stepShots: Record<number, string>;
+  /** user stories this test belongs to (from @story-… tags) */
+  stories: string[];
+  /** acceptance criteria named in the title, e.g. "(AC1, AC3)" */
+  titleCriteria: string[];
+}
+
+type CritStatus = 'passed' | 'failed' | 'not-run' | 'manual' | 'later';
+interface CritRow { story: Story; id: string; text: string; status: CritStatus; tests: string[]; note?: string }
+
+/** "(AC2–AC5)" / "(AC1, AC3)" in a test title → ["AC2","AC3","AC4","AC5"] */
+function criteriaInTitle(title: string): string[] {
+  const m = title.match(/\((AC\d+(?:\s*[–-]\s*AC\d+)?(?:\s*,\s*AC\d+(?:\s*[–-]\s*AC\d+)?)*)\)/);
+  if (!m) return [];
+  return m[1].split(/\s*,\s*/).flatMap((part) => {
+    const r = part.match(/AC(\d+)\s*[–-]\s*AC(\d+)/);
+    if (!r) return [part.trim()];
+    const out: string[] = [];
+    for (let i = Number(r[1]); i <= Number(r[2]); i++) out.push(`AC${i}`);
+    return out;
+  });
 }
 
 const CATEGORY_BY_TAG: [RegExp, string][] = [
   [/@data/, 'Data accuracy'],
+  [/@story-/, 'User stories'],
   [/@security/, 'Security'],
   [/@perf/, 'Performance'],
   [/@a11y/, 'Accessibility'],
   [/@functional/, 'Functionality'],
   [/@unit/, 'Framework self-test'],
 ];
-const CATEGORY_ORDER = ['Sign-in', 'Data accuracy', 'Functionality', 'Security', 'Performance', 'Accessibility', 'Framework self-test', 'Other'];
+const CATEGORY_ORDER = ['Sign-in', 'Data accuracy', 'User stories', 'Functionality', 'Security', 'Performance', 'Accessibility', 'Framework self-test', 'Other'];
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-const strip = (s: string) => s.replace(/\s*@\w+/g, '').trim();
+const strip = (s: string) => s.replace(/\s*@[\w-]+/g, '').trim();
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 
 function fmtDuration(ms: number): string {
@@ -83,10 +110,15 @@ export default class BusinessReporter implements Reporter {
 
     const checks: ValidationCheck[] = [];
     const screenshots: string[] = [];
+    const steps: BusinessStep[] = [];
+    const stepShotBodies: Record<number, Buffer> = {};
     for (const a of result.attachments) {
       if (a.name === ATTACHMENT_NAME && a.body) checks.push(...(JSON.parse(a.body.toString()) as ValidationCheck[]));
-      if (a.contentType.startsWith('image/') && a.path && fs.existsSync(a.path)) screenshots.push(a.path);
+      else if (a.name === STEPS_ATTACHMENT && a.body) steps.push(...(JSON.parse(a.body.toString()) as BusinessStep[]));
+      else if (/^step-\d+$/.test(a.name) && a.body) stepShotBodies[Number(a.name.slice(5))] = a.body;
+      else if (a.contentType.startsWith('image/') && a.path && fs.existsSync(a.path)) screenshots.push(a.path);
     }
+    const stories = [...new Set((tagText.match(/@story-[\w-]+/g) || []).map((t) => t.slice(7)))];
     const prev = this.rows.get(test.id);
     let status: Status = result.status === 'passed' ? 'passed' : result.status === 'skipped' ? 'skipped' : 'failed';
     if (status === 'passed' && prev?.status === 'failed') status = 'flaky';
@@ -104,7 +136,49 @@ export default class BusinessReporter implements Reporter {
       skipReason: status === 'skipped' ? skip : undefined,
       checks: status === 'skipped' ? [] : checks,
       screenshots,
+      steps,
+      stepShots: this.saveStepShots(test.id, stepShotBodies),
+      stories,
+      titleCriteria: criteriaInTitle(test.title),
     });
+  }
+
+  private saveStepShots(id: string, bodies: Record<number, Buffer>): Record<number, string> {
+    const out: Record<number, string> = {};
+    if (!Object.keys(bodies).length) return out;
+    fs.mkdirSync(path.join(this.outDir, 'assets'), { recursive: true });
+    for (const [i, body] of Object.entries(bodies)) {
+      const name = `${id.slice(0, 12)}-step${i}.png`;
+      fs.writeFileSync(path.join(this.outDir, 'assets', name), body);
+      out[Number(i)] = `assets/${name}`;
+    }
+    return out;
+  }
+
+  /** Status of every acceptance criterion in config/stories.yaml, from the steps, checks and titles of the tests. */
+  private coverage(rows: TestRow[]): CritRow[] {
+    const out: CritRow[] = [];
+    const rank: Record<string, number> = { failed: 3, passed: 2, 'not-run': 1 };
+    for (const story of loadStories()) {
+      for (const [id, c] of Object.entries(story.criteria)) {
+        const ref = `${story.id} ${id}`;
+        if (c.automation !== 'automated') { out.push({ story, id, text: c.text, status: c.automation, tests: [], note: c.note }); continue; }
+        let status: CritStatus = 'not-run';
+        const tests = new Set<string>();
+        const bump = (st: string, title: string) => { tests.add(title); if ((rank[st] || 0) > (rank[status] || 0)) status = st as CritStatus; };
+        for (const r of rows) {
+          const inSteps = r.steps.filter((st) => st.criteria.includes(ref));
+          for (const st of inSteps) bump(st.status === 'failed' ? 'failed' : st.status === 'passed' ? 'passed' : 'not-run', r.title);
+          for (const ch of r.checks.filter((x) => x.criteria?.includes(ref))) bump(ch.status === 'failed' ? 'failed' : ch.status === 'passed' ? 'passed' : 'not-run', r.title);
+          // a test that was skipped or failed before its steps: use the criteria in its title / story tag
+          if (!inSteps.length && r.stories.includes(story.id) && (r.titleCriteria.includes(id) || (!r.titleCriteria.length && !r.steps.length))) {
+            bump(r.status === 'failed' ? 'failed' : r.status === 'skipped' ? 'not-run' : r.status === 'passed' || r.status === 'flaky' ? 'passed' : 'not-run', r.title);
+          }
+        }
+        out.push({ story, id, text: c.text, status, tests: [...tests], note: c.note });
+      }
+    }
+    return out;
   }
 
   async onEnd(result: FullResult): Promise<void> {
@@ -120,22 +194,23 @@ export default class BusinessReporter implements Reporter {
     }
     const envName = (process.env.TEST_ENV || 'qa1') as keyof typeof ENVIRONMENTS;
     const meta = {
-      env: ENVIRONMENTS[envName]?.label || envName,
-      url: ENVIRONMENTS[envName]?.baseUrl || '',
+      env: `${ENVIRONMENTS[envName]?.label || envName}${process.env.REPORT_TITLE_SUFFIX ? ` ${process.env.REPORT_TITLE_SUFFIX}` : ''}`,
+      url: process.env.BASE_URL || ENVIRONMENTS[envName]?.baseUrl || '',
       started: this.start,
       finished: new Date(),
       overall: result.status,
       browsers: [...new Set(rows.map((r) => r.project).filter((p) => p && p !== 'setup' && p !== 'unit'))].join(', ') || '—',
     };
-    fs.writeFileSync(path.join(this.outDir, 'results.json'), JSON.stringify({ meta, tests: rows }, null, 2));
-    fs.writeFileSync(path.join(this.outDir, 'index.html'), this.html(rows, meta));
-    await this.excel(rows, meta);
+    const coverage = this.coverage(rows);
+    fs.writeFileSync(path.join(this.outDir, 'results.json'), JSON.stringify({ meta, coverage: coverage.map((c) => ({ ...c, story: c.story.id })), tests: rows }, null, 2));
+    fs.writeFileSync(path.join(this.outDir, 'index.html'), this.html(rows, meta, coverage));
+    await this.excel(rows, meta, coverage);
     // eslint-disable-next-line no-console
     console.log(`\n  Business report: ${path.join(this.outDir, 'index.html')}\n  Excel results:   ${path.join(this.outDir, 'Rebates-Hub-Test-Results.xlsx')}\n`);
   }
 
   // ======================================================================= HTML
-  private html(rows: TestRow[], meta: { env: string; url: string; started: Date; finished: Date; browsers: string }): string {
+  private html(rows: TestRow[], meta: { env: string; url: string; started: Date; finished: Date; browsers: string }, coverage: CritRow[]): string {
     const count = (s: Status) => rows.filter((r) => r.status === s).length;
     const passed = count('passed') + count('flaky'), failed = count('failed'), skipped = count('skipped');
     const executed = passed + failed;
@@ -144,8 +219,11 @@ export default class BusinessReporter implements Reporter {
     const dataRun = dataChecks.filter((c) => c.status === 'passed' || c.status === 'failed');
     const dataPassed = dataRun.filter((c) => c.status === 'passed').length;
     const issues = allChecks.filter((c) => c.status === 'failed');
-    const failedTestsWithoutChecks = rows.filter((r) => r.status === 'failed' && !r.checks.some((c) => c.status === 'failed'));
-    const openIssues = issues.length + failedTestsWithoutChecks.length;
+    const failedSteps = rows.flatMap((r) => r.steps.filter((st) => st.status === 'failed' && !st.failedChecks).map((st) => ({ r, st })));
+    const failedTestsWithoutChecks = rows.filter((r) => r.status === 'failed' && !r.checks.some((c) => c.status === 'failed') && !r.steps.some((st) => st.status === 'failed'));
+    const openIssues = issues.length + failedSteps.length + failedTestsWithoutChecks.length;
+    const automated = coverage.filter((c) => c.status === 'passed' || c.status === 'failed' || c.status === 'not-run');
+    const critPassed = coverage.filter((c) => c.status === 'passed').length;
     const verdict = failed === 0 && executed > 0 ? ['Ready', 'ok', 'All executed tests passed'] :
       executed === 0 ? ['Not run', 'muted', 'No tests were executed'] : ['Attention needed', 'bad', `${openIssues} issue(s) to review`];
 
@@ -182,6 +260,7 @@ export default class BusinessReporter implements Reporter {
       ...issues.map((c) => `<tr><td><span class="chip bad">${esc(c.test.category)}</span></td><td><b>${esc(c.label)}</b>${c.rowLabel ? `<div class="sub">${esc(c.rowLabel)}</div>` : ''}<div class="sub">${esc(c.scenarioName || c.test.suite)}</div></td>
         <td class="num">${esc(show(c.expected, c.format))}</td><td class="num">${esc(c.actualDisplay ?? show(c.actual, c.format))}</td><td class="num">${esc(show(c.difference, c.format))}</td>
         <td class="sub">${esc(c.note || '')}${c.uiSource ? `<div>Where: ${esc(c.uiSource)}</div>` : ''}${c.formula ? `<div class="formula">${esc(c.formula)}</div>` : ''}</td></tr>`),
+      ...failedSteps.map(({ r, st }) => `<tr><td><span class="chip bad">${esc(r.category)}</span></td><td><b>${esc(st.title)}</b><div class="sub">${esc(r.title)}</div>${st.criteria.length ? `<div class="sub">${st.criteria.map((c) => `<span class="crit">${esc(c)}</span>`).join(' ')}</div>` : ''}</td><td colspan="3"></td><td class="sub">${esc(st.note || 'Step failed')}${r.stepShots[st.index] ? `<div><a href="${esc(r.stepShots[st.index])}" target="_blank">screenshot</a></div>` : ''}</td></tr>`),
       ...failedTestsWithoutChecks.map((r) => `<tr><td><span class="chip bad">${esc(r.category)}</span></td><td><b>${esc(r.title)}</b><div class="sub">${esc(r.suite)}</div></td><td colspan="3"></td><td class="sub"><pre>${esc((r.error || '').split('\n').slice(0, 6).join('\n'))}</pre></td></tr>`),
     ].join('') || `<tr><td colspan="6" class="okline">No issues – every executed check matched.</td></tr>`;
 
@@ -209,13 +288,14 @@ export default class BusinessReporter implements Reporter {
   ${this.kpi('Dashboard values verified', `${dataPassed}<small>/${dataRun.length}</small>`, 'compared with the Rx Navigator source', dataRun.length && dataPassed < dataRun.length ? 'bad' : 'ok')}
   ${this.kpi('Data accuracy', dataRun.length ? `${pct(dataPassed, dataRun.length)}%` : '—', 'values matching to the displayed precision', dataRun.length && dataPassed < dataRun.length ? 'warn' : 'ok')}
   ${this.kpi('Open issues', String(openIssues), 'failed checks to review', openIssues ? 'bad' : 'ok')}
-  ${this.kpi('Not run', String(skipped), 'not configured or not in scope', 'muted')}
+  ${this.kpi('Story criteria met', `${critPassed}<small>/${automated.length}</small>`, `${coverage.length - automated.length} manual or planned later`, automated.length && critPassed < automated.length ? (coverage.some((c) => c.status === 'failed') ? 'bad' : 'warn') : 'ok')}
 </section>
 <section class="grid2">
   <div class="card"><h2>Overall</h2><div class="donutwrap">${donut}</div></div>
   <div class="card"><h2>Results by area</h2>${bars || '<p class="muted">No tests.</p>'}
   <p class="legend"><span class="dot ok"></span>Passed <span class="dot bad"></span>Failed <span class="dot muted"></span>Not run</p></div>
 </section>
+${this.coverageSection(coverage)}
 <section class="card"><h2>Data accuracy by scenario</h2><table><thead><tr><th>Scenario</th><th class="num">Matched</th><th class="num">Mismatched</th><th class="num">Not run</th><th style="width:28%">Accuracy</th><th class="num"></th></tr></thead><tbody>${scenRows}</tbody></table>
 ${sourceChecks.length ? `<p class="sub">Source file integrity: ${srcPassed} row check(s) passed, ${srcFailed} failed (Orig + Adjustment = Adjusted, Guarantee + Credit = Total, Amount due − Paid = Undistributed …).</p>` : ''}</section>
 <section class="card"><h2>Issues to review <span class="count">${openIssues}</span></h2><table class="issues"><thead><tr><th>Area</th><th>What was checked</th><th class="num">Expected (source)</th><th class="num">Dashboard</th><th class="num">Difference</th><th>Details</th></tr></thead><tbody>${issueRows}</tbody></table></section>
@@ -239,19 +319,59 @@ ${details}
     return `<span class="chip ${cls}">${txt}</span>`;
   }
 
+  private coverageSection(coverage: CritRow[]): string {
+    if (!coverage.length) return '';
+    const map: Record<CritStatus, [string, string]> = { passed: ['ok', 'Met'], failed: ['bad', 'Not met'], 'not-run': ['muted', 'Not run'], manual: ['info', 'Manual'], later: ['muted', 'Later phase'] };
+    const stories = [...new Map(coverage.map((c) => [c.story.id, c.story])).values()];
+    const blocks = stories.map((st) => {
+      const rowsOf = coverage.filter((c) => c.story.id === st.id);
+      const n = (s: CritStatus) => rowsOf.filter((c) => c.status === s).length;
+      const head = `${n('passed')} met · ${n('failed')} not met · ${n('not-run')} not run · ${n('manual') + n('later')} manual/later`;
+      return `<details class="story" ${n('failed') ? 'open' : ''}><summary><span class="sid">${st.jira ? `<a href="${esc(st.jira)}" target="_blank">${esc(st.id)}</a>` : esc(st.id)}</span><span class="stt">${esc(st.title)}</span><span class="ts">${head}</span></summary>
+        <table class="crit"><thead><tr><th style="width:70px">Criterion</th><th>What must be true</th><th style="width:110px">Result</th><th style="width:34%">Checked by</th></tr></thead><tbody>
+        ${rowsOf.map((c) => `<tr class="cs-${c.status}"><td><b>${esc(c.id)}</b></td><td>${esc(c.text)}${c.note ? `<div class="sub">${esc(c.note)}</div>` : ''}</td><td><span class="chip ${map[c.status][0]}">${map[c.status][1]}</span></td><td class="sub">${c.tests.map((t) => esc(t)).join('<br>') || '—'}</td></tr>`).join('')}
+        </tbody></table></details>`;
+    }).join('');
+    return `<section class="card"><h2>User story coverage <span class="count">acceptance criteria from config/stories.yaml</span></h2>${blocks}</section>`;
+  }
+
+  private stepsList(t: TestRow): string {
+    if (!t.steps.length) return '';
+    const icon: Record<string, string> = { passed: '✓', failed: '✗', 'not-run': '–', manual: '✋', info: 'i' };
+    return `<ol class="steps">${t.steps.map((st) => {
+      const mine = t.checks.filter((c) => c.step === st.index);
+      const run = mine.filter((c) => c.status === 'passed' || c.status === 'failed');
+      const ok = run.filter((c) => c.status === 'passed').length;
+      const shot = t.stepShots[st.index];
+      return `<li class="step s-${st.status}"><span class="si">${icon[st.status] || '·'}</span><div class="sb">
+        <div class="stitle">${esc(st.title)}${st.criteria.map((c) => ` <span class="crit">${esc(c)}</span>`).join('')}${run.length ? ` <span class="tc">${ok}/${run.length} checks</span>` : ''}<span class="td">${st.durationMs ? fmtDuration(st.durationMs) : ''}</span></div>
+        ${st.note ? `<div class="sub">${esc(st.note)}</div>` : ''}
+        ${shot ? `<a href="${esc(shot)}" target="_blank"><img class="sshot" src="${esc(shot)}" loading="lazy"></a>` : ''}
+        ${mine.length ? `<details ${st.status === 'failed' ? 'open' : ''}><summary class="sub">${mine.length} value(s) checked</summary>${this.checksTable(mine)}</details>` : ''}
+      </div></li>`;
+    }).join('')}</ol>`;
+  }
+
+  private checksTable(list: ValidationCheck[]): string {
+    return `<table class="checks"><thead><tr><th>Check</th><th>Quarter / ID</th><th class="num">Expected</th><th class="num">Dashboard</th><th class="num">Diff.</th><th>Result</th></tr></thead><tbody>
+      ${list.map((c) => `<tr class="st-${c.status}"><td>${esc(c.label)}${c.uiSource ? `<div class="sub">${esc(c.uiSource)}</div>` : ''}${c.formula ? `<details><summary>formula</summary><div class="formula">${esc(c.formula)}</div>${c.ref ? `<div class="sub">Ref: ${esc(c.ref)}</div>` : ''}</details>` : ''}${c.note ? `<div class="sub">${esc(c.note)}</div>` : ''}</td>
+      <td>${esc(c.rowLabel || '')}</td><td class="num">${esc(show(c.expected, c.format))}</td><td class="num">${esc(c.actualDisplay ?? show(c.actual, c.format))}</td><td class="num">${esc(diffText(c))}</td><td>${this.chip(c.status)}</td></tr>`).join('')}
+      </tbody></table>`;
+  }
+
   private testBlock(t: TestRow): string {
     const run = t.checks.filter((c) => c.status === 'passed' || c.status === 'failed');
     const ok = run.filter((c) => c.status === 'passed').length;
-    const checksTable = t.checks.length ? `<table class="checks"><thead><tr><th>Check</th><th>Quarter / ID</th><th class="num">Expected</th><th class="num">Dashboard</th><th class="num">Diff.</th><th>Result</th></tr></thead><tbody>
-      ${t.checks.map((c) => `<tr class="st-${c.status}"><td>${esc(c.label)}${c.uiSource ? `<div class="sub">${esc(c.uiSource)}</div>` : ''}${c.formula ? `<details><summary>formula</summary><div class="formula">${esc(c.formula)}</div>${c.ref ? `<div class="sub">Ref: ${esc(c.ref)}</div>` : ''}</details>` : ''}${c.note ? `<div class="sub">${esc(c.note)}</div>` : ''}</td>
-      <td>${esc(c.rowLabel || '')}</td><td class="num">${esc(show(c.expected, c.format))}</td><td class="num">${esc(c.actualDisplay ?? show(c.actual, c.format))}</td><td class="num">${esc(diffText(c))}</td><td>${this.chip(c.status)}</td></tr>`).join('')}
-      </tbody></table>` : '';
+    const loose = t.checks.filter((c) => c.step === undefined);
+    const stepsHtml = this.stepsList(t);
+    const checksTable = loose.length ? this.checksTable(loose) : '';
+
     const shots = t.screenshots.length ? `<div class="shots">${t.screenshots.map((s) => `<a href="${esc(s)}" target="_blank"><img src="${esc(s)}" loading="lazy"></a>`).join('')}</div>` : '';
-    const err = t.error && !t.checks.some((c) => c.status === 'failed') ? `<pre class="err">${esc(t.error)}</pre>` : '';
+    const err = t.error && !t.checks.some((c) => c.status === 'failed') && !t.steps.some((st) => st.status === 'failed') ? `<pre class="err">${esc(t.error)}</pre>` : '';
     return `<details class="test st-${t.status}" data-status="${t.status === 'flaky' ? 'passed' : t.status}">
       <summary>${this.chip(t.status)}<span class="tt">${esc(t.title)}</span><span class="ts">${esc(t.suite)}</span>
       ${run.length ? `<span class="tc">${ok}/${run.length} checks</span>` : ''}<span class="td">${fmtDuration(t.durationMs)}</span></summary>
-      <div class="body">${t.skipReason ? `<p class="sub">${esc(t.skipReason)}</p>` : ''}${checksTable}${err}${shots}</div></details>`;
+      <div class="body">${t.skipReason ? `<p class="sub">${esc(t.skipReason)}</p>` : ''}${stepsHtml}${checksTable}${err}${shots}</div></details>`;
   }
 
   private donut(parts: [number, string, string][]): string {
@@ -271,7 +391,7 @@ ${details}
   }
 
   // ====================================================================== Excel
-  private async excel(rows: TestRow[], meta: { env: string; started: Date }): Promise<void> {
+  private async excel(rows: TestRow[], meta: { env: string; started: Date }, coverage: CritRow[]): Promise<void> {
     const wb = new ExcelJS.Workbook();
     wb.creator = 'Rebates Hub automation';
     const head = (ws: ExcelJS.Worksheet) => {
@@ -296,6 +416,30 @@ ${details}
       if (!t.length) continue;
       s.addRow([c, t.length, t.filter((r) => r.status === 'passed' || r.status === 'flaky').length, t.filter((r) => r.status === 'failed').length, t.filter((r) => r.status === 'skipped').length]);
     }
+
+    const cv = wb.addWorksheet('User stories');
+    cv.columns = [
+      { header: 'Story', key: 'story', width: 18 }, { header: 'Story title', key: 'title', width: 40 }, { header: 'Criterion', key: 'id', width: 11 },
+      { header: 'What must be true', key: 'text', width: 70 }, { header: 'Result', key: 'st', width: 12 }, { header: 'Checked by', key: 'tests', width: 60 }, { header: 'Note', key: 'note', width: 50 },
+    ];
+    const label: Record<CritStatus, string> = { passed: 'Met', failed: 'Not met', 'not-run': 'Not run', manual: 'Manual', later: 'Later phase' };
+    for (const c of coverage) {
+      const row = cv.addRow({ story: c.story.id, title: c.story.title, id: c.id, text: c.text, st: label[c.status], tests: c.tests.join('\n'), note: c.note || '' });
+      fill(row.getCell('st'), c.status === 'passed' ? 'passed' : c.status === 'failed' ? 'failed' : 'skipped');
+    }
+    head(cv);
+
+    const sp = wb.addWorksheet('Steps');
+    sp.columns = [
+      { header: 'Test', key: 't', width: 60 }, { header: '#', key: 'n', width: 5 }, { header: 'Step', key: 's', width: 70 }, { header: 'Criteria', key: 'c', width: 28 },
+      { header: 'Result', key: 'st', width: 11 }, { header: 'Checks passed', key: 'cp', width: 14 }, { header: 'Note', key: 'note', width: 70 },
+    ];
+    for (const r of rows) for (const st of r.steps) {
+      const mine = r.checks.filter((c) => c.step === st.index && (c.status === 'passed' || c.status === 'failed'));
+      const row = sp.addRow({ t: r.title, n: st.index + 1, s: st.title, c: st.criteria.join(', '), st: st.status, cp: mine.length ? `${mine.filter((c) => c.status === 'passed').length}/${mine.length}` : '', note: st.note || '' });
+      fill(row.getCell('st'), st.status === 'not-run' || st.status === 'manual' || st.status === 'info' ? 'skipped' : st.status);
+    }
+    head(sp);
 
     const d = wb.addWorksheet('Value checks');
     d.columns = [
@@ -381,6 +525,16 @@ details.test .body{padding:4px 14px 14px}details.st-failed{border-left:4px solid
 .checks details summary{font-size:11px;color:var(--info);cursor:pointer}
 .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.shots img{height:120px;border:1px solid var(--line);border-radius:6px}
 pre{white-space:pre-wrap;font-size:12px}pre.err{background:#fff6f5;border:1px solid #f3c9c5;border-radius:8px;padding:10px;color:#7a2219}
+.steps{list-style:none;margin:6px 0 10px;padding:0;counter-reset:st}
+.step{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.step:last-child{border-bottom:0}
+.si{flex:0 0 24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:#edf0f3;color:#5b6776}
+.s-passed .si{background:#dcf3ea;color:#11624f}.s-failed .si{background:#fbe0de;color:#9b2a1f}.s-manual .si{background:#e1ecf8;color:#24558b}.s-info .si{background:#e1ecf8;color:#24558b}
+.sb{flex:1;min-width:0}.stitle{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stitle .td{margin-left:auto}
+.crit{display:inline-block;font-size:10.5px;font-weight:600;color:#24558b;background:#e9f1fb;border-radius:5px;padding:1px 6px}
+.sshot{height:110px;border:1px solid var(--line);border-radius:6px;margin-top:6px}
+details.story{border:1px solid var(--line);border-radius:10px;margin:8px 0}details.story>summary{cursor:pointer;padding:10px 14px;display:flex;gap:12px;align-items:center;list-style:none}
+details.story>summary::-webkit-details-marker{display:none}.sid{font-weight:700;white-space:nowrap}.sid a{color:var(--navy)}.stt{font-weight:600}
+table.crit{margin:0 0 6px}table.crit td{font-size:13px}tr.cs-failed td{background:#fff6f5}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
 @media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 @media print{header{background:#0b2545!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none}details.test{break-inside:avoid}details.test[open]{}body{background:#fff}}
@@ -392,5 +546,5 @@ function apply(){const s=(q.value||'').toLowerCase();document.querySelectorAll('
 document.querySelectorAll('section.area').forEach(a=>{a.style.display=[...a.querySelectorAll('details.test')].some(d=>d.style.display!=='none')?'':'none'})}
 document.querySelectorAll('.toolbar button[data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.toolbar button[data-f]').forEach(x=>x.classList.remove('on'));b.classList.add('on');filter=b.dataset.f;apply()});
 q.oninput=apply;let open=false;document.getElementById('expand').onclick=e=>{open=!open;document.querySelectorAll('details.test').forEach(d=>{if(d.style.display!=='none')d.open=open});e.target.textContent=open?'Collapse all':'Expand all'};
-window.onbeforeprint=()=>document.querySelectorAll('details.test.st-failed').forEach(d=>d.open=true);
+window.onbeforeprint=()=>document.querySelectorAll('details.test.st-failed,details.story').forEach(d=>d.open=true);
 `;

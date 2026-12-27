@@ -27,7 +27,8 @@
     "typecheck": "node scripts/require-install.js && tsc --noEmit",
     "sample": "node scripts/require-install.js && ts-node scripts/print-expected.ts --sample",
     "setup": "bash setup.sh",
-    "menu": "bash run.sh"
+    "menu": "bash run.sh",
+    "selftest:stories": "node scripts/require-install.js && ts-node scripts/selftest-stories.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
@@ -36,8 +37,9 @@
     "googleapis": "^144.0.0",
     "imapflow": "^1.0.164",
     "js-yaml": "^4.1.0",
+    "jszip": "^3.10.1",
     "mailparser": "^3.7.1",
-    "jszip": "^3.10.1"
+    "pdfjs-dist": "^3.11.174"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",

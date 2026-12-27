@@ -22,17 +22,25 @@ export interface ValidationCheck {
   tolerance?: number;
   status: CheckStatus;
   note?: string;
+  /** dashboard tab the value was read on (overview, invoiced, …, or 'tiles') */
+  tab?: string;
+  /** index of the business step (StepRunner) this check belongs to */
+  step?: number;
+  /** acceptance criteria this check proves, e.g. ["TLFSIMUP-606 AC2"] */
+  criteria?: string[];
 }
 
 export const ATTACHMENT_NAME = 'business-validation';
 
 export class ValidationRecorder {
   readonly checks: ValidationCheck[] = [];
+  /** Set by StepRunner while a step runs, so every check knows its step, tab and criteria. */
+  context: Partial<Pick<ValidationCheck, 'step' | 'tab' | 'criteria'>> = {};
 
   constructor(private readonly testInfo: TestInfo, private readonly defaults: Partial<ValidationCheck> = {}) {}
 
   record(check: ValidationCheck): ValidationCheck {
-    const c = { ...this.defaults, ...check };
+    const c = { ...this.defaults, ...this.context, ...check };
     this.checks.push(c);
     if (c.status === 'failed') {
       expect.soft(c.status, `${c.label}${c.rowLabel ? ` [${c.rowLabel}]` : ''}: expected ${c.expected}, dashboard showed ${c.actualDisplay ?? c.actual}${c.note ? ` – ${c.note}` : ''}`).toBe('passed');

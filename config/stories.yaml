@@ -1,0 +1,107 @@
+# =============================================================================
+#  USER STORIES AND ACCEPTANCE CRITERIA COVERED BY THE AUTOMATED TESTS
+#
+#  Source: Jira export TLFSIMUP (26 Dec 2026). The business report shows, per
+#  criterion, which tests cover it and whether they passed.
+#
+#  automation:
+#    automated – a test checks it (tests tag their steps with "<story> <AC>")
+#    manual    – checked by a person (reason in `note`); listed in the report
+#    later     – planned for a later phase (reason in `note`)
+#
+#  To add a story: copy a block, list its criteria, then tag a test step with
+#  criteria: ['TLFSIMUP-xxxx AC1'] (see tests/stories/*.spec.ts).
+# =============================================================================
+stories:
+  TLFSIMUP-234:
+    title: Rebates hub – tabbed dashboard with KPI tiles
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-234
+    criteria:
+      AC1: { text: "Opening the dashboard shows Overview, Invoiced, Rebate Guarantee, Collected and Paid tabs, with Overview open, and the four KPI tiles above every tab", automation: automated }
+      AC2: { text: "Tab names, order and default tab change through dashboard_context alone", automation: manual, note: "Configuration change in the API – verified by the dev team, not through the UI" }
+      AC3: { text: "Clicking a KPI tile opens its tab and highlights the tile", automation: automated }
+      AC4: { text: "Each tab shows its widgets with values for the selected rebate IDs and period", automation: automated, note: "Covered by the per-tab value checks against the Rx Navigator export" }
+      AC5: { text: "'Over/under on collections' and 'Paid ahead of collections' show as Pending, with the reason from the metrics catalog", automation: automated }
+      AC6: { text: "A tab whose widgets were not selected stays visible, with an empty state", automation: manual, note: "No client/period without data at CTE to test with" }
+      AC7: { text: "Saving, reopening from My Library, a Studio layout change and a chat edit keep the tabs", automation: later, note: "Dashboard Studio / My Library flows – later phase" }
+      AC8: { text: "A PPTX or PDF export includes every tab, in order", automation: automated }
+
+  TLFSIMUP-427-431:
+    title: Dashboard metrics per tab (Overview, Invoiced, Rebate Guarantee, Collected, Paid)
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-427
+    criteria:
+      TILES:     { text: "KPI tiles match the Rx Navigator export", automation: automated }
+      OVERVIEW:  { text: "Overview tab values match the export (TLFSIMUP-427)", automation: automated }
+      INVOICED:  { text: "Invoiced tab values match the export (TLFSIMUP-428)", automation: automated }
+      GUARANTEE: { text: "Rebate Guarantee tab values match the export (TLFSIMUP-429)", automation: automated }
+      COLLECTED: { text: "Collected tab values match the export (TLFSIMUP-430)", automation: automated }
+      PAID:      { text: "Paid tab values match the export (TLFSIMUP-431)", automation: automated }
+
+  TLFSIMUP-606:
+    title: Export to PDF and PowerPoint
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-606
+    criteria:
+      AC1: { text: "Users can start an export and choose PDF or PowerPoint", automation: automated }
+      AC2: { text: "The export reflects the selected client, reporting period and filters", automation: automated }
+      AC3: { text: "Exported content includes the KPIs and charts and identifies the client and reporting context", automation: automated }
+      AC4: { text: "PDF downloads and is readable", automation: automated }
+      AC5: { text: "PowerPoint downloads and is presentation-ready", automation: automated }
+      AC6: { text: "Export respects client permissions – users cannot export data they are not authorised to see", automation: automated }
+      AC7: { text: "A failed export shows a clear message and does not affect the current session or selections", automation: automated }
+      AC8: { text: "Export actions are tracked (format and context)", automation: later, note: "Adobe tagging checks – phase 2 (TLFSIMUP-595)" }
+
+  TLFSIMUP-222:
+    title: Data refresh and "Data as of" indicator
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-222
+    criteria:
+      AC4: { text: "The dashboard shows a rolling 17 quarters of history", automation: automated }
+      AC5: { text: "The current, unfinished month is never shown – only complete months", automation: automated }
+      AC6: { text: "The 'Data as of' indicator shows on every view, including drill-downs, in the same place, with the latest month of data", automation: automated, note: "Expected wording is a setting (ui-expectations.yaml → dataAsOf) – the story's 'Data through:' / 'Last refreshed:' wording is pending UX" }
+      AC7: { text: "All KPIs and drill-downs show the same data period", automation: automated }
+      AC8: { text: "A late or failed refresh keeps the last good data", automation: manual, note: "Needs a failed refresh in the environment" }
+
+  TLFSIMUP-223:
+    title: Main KPIs use a monthly range
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-223
+    criteria:
+      AC1: { text: "Main KPIs use the selected month (As-of month)", automation: automated }
+
+  TLFSIMUP-224:
+    title: Drill-downs from Total Invoiced to rebate IDs
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-224
+    criteria:
+      AC1: { text: "Clicking a quarter's bar opens a drill-down for that quarter", automation: automated }
+      AC2: { text: "The drill-down lists rebate IDs and its total equals the bar's value", automation: automated }
+      AC3: { text: "Closing the drill-down returns to the dashboard with the same selections", automation: automated }
+      AC4: { text: "Drill-down into RAC type", automation: later, note: "UX design pending" }
+
+  TLFSIMUP-1080:
+    title: Dashboard performance
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-1080
+    criteria:
+      LOAD: { text: "Initial dashboard load within the 15–20 s target (baseline 50–55 s)", automation: automated }
+      FILTER: { text: "Applying filters and switching tabs respond quickly", automation: automated }
+
+  TLFSIMUP-238:
+    title: Technical error handling
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-238
+    criteria:
+      AC1: { text: "When a data request fails the user sees a clear error message, not a blank or broken page", automation: automated }
+      AC2: { text: "After a failure the filters keep their selections and the dashboard can be used again", automation: automated }
+
+  TLFSIMUP-1045:
+    title: Entitlements – users see only their master clients and rebate IDs
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-1045
+    criteria:
+      AC1: { text: "An external user's Master client list contains only their own client(s)", automation: automated }
+      AC2: { text: "The data service returns only entitled clients for the external user", automation: automated }
+      AC3: { text: "An external user cannot open internal-only pages by URL", automation: automated }
+
+  TLFSIMUP-1051:
+    title: Roles and permissions on the Rebate Executive Dashboard
+    jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-1051
+    criteria:
+      VIEW: { text: "The role can (or cannot) open the dashboard as defined", automation: automated }
+      EXPORT: { text: "Export is available only to roles with export permission", automation: automated }
+      FEEDBACK: { text: "'Give feedback' is available to roles with feedback permission", automation: automated }
+      BUILD: { text: "Build/edit is available only to the Report Architect role", automation: later, note: "Needs the Dashboard Studio entry point (TLFSIMUP-604)" }

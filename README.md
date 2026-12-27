@@ -73,6 +73,44 @@ For your first run, choose **1** and watch the sign-in. When Terminal shows `TYP
 
 Everything in sections 2 onwards is optional detail for people changing the framework (formulas, scenarios, locators, CI).
 
+
+### What the tests cover (user stories)
+
+Each test belongs to a Jira story and names the acceptance criteria it proves. The full list, including what is manual or planned for later, is in `config/stories.yaml`.
+
+| Folder | What it checks |
+|---|---|
+| `tests/tabs/` | Dashboard values vs the Rx Navigator export, tab by tab: KPI tiles, Overview, Invoiced, Rebate Guarantee, Collected, Paid (TLFSIMUP-427–431, 234 AC4) |
+| `tests/stories/TLFSIMUP-234-…` | Tabs, default tab, KPI tiles on every tab, tile opens and highlights its tab, Pending metrics, export contains every tab |
+| `tests/stories/TLFSIMUP-606-…` | Export to PDF / PowerPoint: options, file contents (client, period, as-of, KPIs), failed export, external user's export |
+| `tests/stories/TLFSIMUP-222-223-…` | "Data as of" on every tab and in drill-downs, complete months only, 17 quarters, changing the As-of month |
+| `tests/stories/TLFSIMUP-224-…` | Drill-down from a quarter to rebate IDs, adds up to the bar, Close keeps the selections |
+| `tests/stories/TLFSIMUP-1080-…` | Load / Apply / tab-switch times against the story's targets |
+| `tests/stories/TLFSIMUP-238-…` | A failed data request shows a message and the dashboard recovers |
+| `tests/stories/TLFSIMUP-1045-…` | External user sees and receives only their own client; internal pages refused |
+| `tests/stories/TLFSIMUP-1051-…` | The current role of each user allows exactly what `config/roles.yaml` says |
+
+**Choosing what to run** (`bash run.sh`):
+- **4 / 5:** data checks for all tabs, or only the tabs you pick (e.g. just Paid).
+- **6:** pick user stories from a list.
+- **7:** role checks. It asks which role each user has *right now* (saved as `INTERNAL_ROLE` / `EXTERNAL_ROLE` in `.env.<env>`). Change the role in the admin tool, then run 7 again.
+
+**Expected wording and targets** (`config/ui-expectations.yaml`): tab names and order, which tab each tile opens, the Pending metrics, the "Data as of" wording (the story's "Data through:" wording is pending UX), 17 quarters, and the performance targets (15–20 s target, fails above 60 s).
+
+**The business report** (`bash run.sh` → 9) shows:
+- the overall result
+- **User story coverage**: every acceptance criterion as Met / Not met / Not run / Manual / Later, and which tests checked it
+- each test as numbered plain-English steps with ✓ / ✗, the values checked in each step, and a screenshot of any failed step
+
+The Excel copy has the same in its *User stories* and *Steps* sheets.
+
+**Adding a test for a new story:**
+1. Add the story and its criteria to `config/stories.yaml`.
+2. Copy a file in `tests/stories/`.
+3. Write each step as `steps.run('What the user does → what must happen', async () => { … }, { criteria: ['TLFSIMUP-xxx AC1'] })`.
+
+**Self-test without CTE:** `npm run selftest:stories` runs every story test against an offline copy of the dashboard and produces a sample report. Use it after changing the framework.
+
 ## 2. Running tests
 
 ```bash

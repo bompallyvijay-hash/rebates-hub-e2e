@@ -1,5 +1,38 @@
-# Agreed UI text (from the approved Figma). Used by the functional/display tests.
-# Update when Figma changes.
+# Agreed UI text (from the approved Figma and the user stories). Used by the story tests.
+# Update when Figma or a story changes.
+
+# TLFSIMUP-234 AC1 – tab names in order, and the tab open by default
+tabs: [Overview, Invoiced, Rebate Guarantee, Collected, Paid]
+defaultTab: Overview
+
+# TLFSIMUP-234 AC3 – the tab each KPI tile opens
+tileOpensTab:
+  totalInvoiced: invoiced
+  totalRebateGuarantee: rebateGuarantee
+  collectedRebates: collected
+  paidRebates: paid
+
+# TLFSIMUP-234 AC5 – metrics with no governed definition yet: shown as "Pending" with a reason
+pendingMetrics:
+  - Over/under on collections
+  - Paid ahead of collections
+pendingText: Pending
+
+# TLFSIMUP-222 AC6 – the "Data as of" indicator. {month} = the selected as-of month (e.g. Nov 2026 / November 2026).
+# Today the screen says "Data as of Nov 2026"; the story proposes "Data through: November 2026" (pending UX).
+dataAsOf:
+  pattern: 'Data (as of|through:?) {month}'
+  lastRefreshedPattern: 'Last refreshed:? [A-Z][a-z]{2} \d{1,2}, \d{4}'   # only checked when requireLastRefreshed is true
+  requireLastRefreshed: false
+historyQuarters: 17
+
+# TLFSIMUP-1080 – performance targets (seconds)
+performance:
+  dashboardLoadTarget: 20       # story target 15–20 s
+  dashboardLoadFailAbove: 60    # baseline 50–55 s; slower than this fails the test
+  filterApplyTarget: 20
+  tabSwitchTarget: 5
+
 cards:
   totalInvoiced: Total invoiced
   totalRebateGuarantee: Total rebate guarantee

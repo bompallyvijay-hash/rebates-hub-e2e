@@ -30,14 +30,14 @@ export function requireLocators(...keys: string[]): void {
 }
 
 export abstract class BasePage {
-  constructor(protected readonly page: Page) {}
+  constructor(readonly page: Page) {}
 
-  protected loc(key: string, params?: Record<string, string>, within?: Locator): Locator {
+  loc(key: string, params?: Record<string, string>, within?: Locator): Locator {
     const sel = selectorFor(key, params);
     return within ? within.locator(sel) : this.page.locator(sel);
   }
 
-  protected async textOf(key: string, within?: Locator): Promise<string> {
+  async textOf(key: string, within?: Locator): Promise<string> {
     const el = this.loc(key, undefined, within).first();
     await el.waitFor({ state: 'visible' });
     return (await el.innerText()).trim();
