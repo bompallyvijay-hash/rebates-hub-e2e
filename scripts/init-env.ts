@@ -31,7 +31,8 @@ INTERNAL_PASSWORD=CHANGE_ME
 # External (client) user – leave CHANGE_ME to skip external tests
 EXTERNAL_USERNAME=CHANGE_ME
 EXTERNAL_PASSWORD=CHANGE_ME
-EXTERNAL_ALLOWED_CLIENT=CENTRAL STATES H&W FU
+# Clients mapped to the external user (separate with ;)
+EXTERNAL_CLIENTS=CENTRAL STATES H&W FU; HUNTINGTON INGALLS INDUSTRIES INC; SHARP HEALTH PLAN
 
 # Verification code: when the sign-in page asks for it, type the emailed code into the
 # browser yourself – the tests never read any mailbox. Minutes allowed for typing it:

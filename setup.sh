@@ -90,7 +90,13 @@ if [ "$WRITE" = yes ]; then
   echo "  External (client) user – signs in with an emailed code you type in the browser. Press Enter to skip:"
   EU=$(ask "  Email []:")
   EP=""
-  if [ -n "$EU" ]; then while true; do EP=$(secret "Password (not shown):"); [ -n "$EP" ] && break; done; fi
+  EC=""
+  if [ -n "$EU" ]; then
+    while true; do EP=$(secret "Password (not shown):"); [ -n "$EP" ] && break; done
+    echo "  Clients mapped to this external user, separated by ;  (the start of each name is enough)"
+    EC=$(ask "  Clients [CENTRAL STATES H&W FU; HUNTINGTON INGALLS INDUSTRIES INC; SHARP HEALTH PLAN]:")
+    [ -z "$EC" ] && EC="CENTRAL STATES H&W FU; HUNTINGTON INGALLS INDUSTRIES INC; SHARP HEALTH PLAN"
+  fi
   {
     echo "# Created by setup.sh on $(date '+%Y-%m-%d %H:%M'). Run 'bash setup.sh' again to change."
     echo "TEST_ENV=$ENVN"
@@ -104,7 +110,8 @@ if [ "$WRITE" = yes ]; then
       echo "INTERNAL_PASSWORD=$(q "$IP")"
       echo "EXTERNAL_PASSWORD=$(q "$EP")"
     fi
-    echo "EXTERNAL_ALLOWED_CLIENT='CENTRAL STATES H&W FU'"
+    echo "# Clients mapped to the external user (separate with ;) – the user must see all of these and no others"
+    echo "EXTERNAL_CLIENTS=$(q "$EC")"
     echo "# Verification code: type it into the browser when asked (no mailbox is read). Seconds allowed:"
     echo "OTP_TIMEOUT_SECONDS=300"
   } > ".env.$ENVN"
