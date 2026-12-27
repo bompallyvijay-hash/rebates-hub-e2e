@@ -19,8 +19,9 @@ import JSZip from 'jszip';
  *  - canvas chart; clicking a bar opens a drill-down dialog with a table – TLFSIMUP-224
  *  - external users get "Access denied" on other pages
  */
-const CLIENTS = ['CENTRAL STATES H&W FU (1008822)', 'SHARP HEALTH PLAN (2672181)'];
-export const EXTERNAL_CLIENT = CLIENTS[0];
+const CLIENTS = ['CENTRAL STATES H&W FU (1008822)', 'HUNTINGTON INGALLS INDUSTRIES INC (2669485) · S-51132', 'SHARP HEALTH PLAN (2672181) · S-51699', 'ACME MANUFACTURING TRUST (3100001)'];
+/** like CTE: the external test user is mapped to three clients; the internal user also sees a fourth */
+export const EXTERNAL_CLIENTS = CLIENTS.slice(0, 3);
 const TABS = ['Overview', 'Invoiced', 'Rebate Guarantee', 'Collected', 'Paid'];
 const QUARTERS = Array.from({ length: 17 }, (_, i) => { const idx = 2022 * 4 + 3 + i; return `Q${(idx % 4) + 1} ${Math.floor(idx / 4)}`; }); // Q4 2022 … Q4 2026
 const BARS = [['2026Q1', 108104829.22], ['2026Q2', 112810580.82], ['2026Q3', 112214701.79]] as const;
@@ -81,7 +82,7 @@ export async function handleReplicaApi(req: http.IncomingMessage, res: http.Serv
   if (url.pathname.endsWith('/directline/r3/scope-options/rebate')) {
     const user = url.searchParams.get('user');
     res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify({ masterClients: isExternal(user) ? [EXTERNAL_CLIENT] : CLIENTS }));
+    res.end(JSON.stringify({ masterClients: isExternal(user) ? EXTERNAL_CLIENTS : CLIENTS }));
     return true;
   }
   if (url.pathname.endsWith('/directline/r3/query')) {

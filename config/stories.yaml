@@ -93,8 +93,8 @@ stories:
     title: Entitlements – users see only their master clients and rebate IDs
     jira: https://cvsdigital.atlassian.net/browse/TLFSIMUP-1045
     criteria:
-      AC1: { text: "An external user's Master client list contains only their own client(s)", automation: automated }
-      AC2: { text: "The data service returns only entitled clients for the external user", automation: automated }
+      AC1: { text: "An external user's Master client list shows every client mapped to them and no others", automation: automated }
+      AC2: { text: "The data service returns the mapped clients and no others for the external user", automation: automated }
       AC3: { text: "An external user cannot open internal-only pages by URL", automation: automated }
 
   TLFSIMUP-1051:
