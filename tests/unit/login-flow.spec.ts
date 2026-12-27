@@ -52,17 +52,22 @@ test('a saved session opens the dashboard without signing in again (sessionStora
   // filters: custom dropdowns (Master client, Rebate ID) and native selects (month, quarters)
   await hub.applyFilters({ masterClient: 'CENTRAL STATES H&W FU', rebateIds: 'ALL', asOfMonth: 'Nov 2026', fromQuarter: 'Q1 2026', toQuarter: 'Q3 2026' });
   await expect(page.locator('#mc')).toHaveValue('CENTRAL STATES H&W FU (1008822)');   // option text has the client number added
-  await expect(page.locator('#rid')).toHaveValue('All rebate IDs (6)');                // already all → left alone
+  await expect(page.locator('#rid')).toHaveValue('All rebate IDs (3)');                // Select All keeps everything selected
   await expect(page.locator('#asof')).toHaveValue('Nov 2026');
   await expect(page.locator('#from')).toHaveValue('Q1 2026');
   await expect(page.locator('#to')).toHaveValue('Q3 2026');
   expect(await hub.filterText('toQuarter')).toBe('Q3 2026');
 
-  // picking some rebate IDs: Select All clears the "all" selection, then each ID is clicked
-  await hub.applyFilters({ rebateIds: ['131054'] }, false);
-  expect(await page.evaluate(() => (window as unknown as { __state(): { selected: string[] } }).__state().selected)).toEqual(['131054']);
+  // picking some rebate IDs: Clear All, then tick each one – by its NAME (the list does not show numbers, like CTE)
+  const rebateNames = { '131054': 'CENTRAL STATES HEALTH FUND //ACSF', '132681': 'CENTRAL STATES HEALTH FUND //ACSF, TERM' };
+  await hub.applyFilters({ rebateIds: ['131054'], rebateNames }, false);
+  expect(await page.evaluate(() => (window as unknown as { __state(): { selected: string[] } }).__state().selected)).toEqual(['131054']);   // not "…//ACSF, TERM"
+  await hub.applyFilters({ rebateIds: ['131054', '132681'], rebateNames }, false);
+  expect(await page.evaluate(() => (window as unknown as { __state(): { selected: string[] } }).__state().selected)).toEqual(['132681', '131054']);
+  await expect(hub.applyFilters({ rebateIds: ['999999'], rebateNames }, false)).rejects.toThrow(/not in the Rebate ID list/);
+  await page.keyboard.press('Escape');
   await hub.applyFilters({ rebateIds: 'ALL' });
-  await expect(page.locator('#rid')).toHaveValue('All rebate IDs (6)');
+  await expect(page.locator('#rid')).toHaveValue('All rebate IDs (3)');
 
   // screenshot-based card locators read the right numbers
   const read = async (k: string) => parseDisplayValue(await hub.readText(k)).value;

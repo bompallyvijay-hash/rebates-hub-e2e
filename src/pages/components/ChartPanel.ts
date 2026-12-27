@@ -34,9 +34,45 @@ export class ChartPanel {
   }
 
   /**
-   * Clicks the n-th bar (0-based) – used for drill-down tests.
-   * CTE charts are drawn on a <canvas> (no bar elements), so the click goes to the
-   * middle of the n-th of `barCount` equal slots, low enough to hit the bar.
+   * Finds the bars on the <canvas> from its pixels: along a row near the bottom of the plot,
+   * a bar is a wide run of coloured pixels (lines and text are only a few pixels wide).
+   * Returns bar centres in CSS pixels, left to right, or null if the canvas can't be read.
+   */
+  async findBars(expected?: number): Promise<{ x: number; y: number }[] | null> {
+    const canvas = this.root.locator(selectorFor('chartParts.canvas')).first();
+    return canvas.evaluate((el, want) => {
+      const c = el as HTMLCanvasElement;
+      const ctx = c.getContext('2d');
+      if (!ctx || !c.width || !c.height) return null;
+      let img: ImageData;
+      try { img = ctx.getImageData(0, 0, c.width, c.height); } catch { return null; }
+      const W = c.width, H = c.height, d = img.data;
+      const coloured = (x: number, y: number) => {
+        const i = (y * W + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+        return a > 100 && (Math.max(r, g, b) - Math.min(r, g, b) > 25 || r + g + b < 360);
+      };
+      const minRun = Math.max(6, Math.round(W * 0.012));
+      let best: { y: number; runs: [number, number][] } | null = null;
+      for (let y = Math.round(H * 0.95); y > H * 0.25; y -= Math.max(1, Math.round(H / 120))) {
+        const runs: [number, number][] = [];
+        let start = -1;
+        for (let x = 0; x <= W; x++) {
+          const on = x < W && coloured(x, y);
+          if (on && start < 0) start = x;
+          if (!on && start >= 0) { if (x - start >= minRun && x - start < W * 0.5) runs.push([start, x]); start = -1; }
+        }
+        if (want ? runs.length === want : runs.length > (best?.runs.length ?? 0)) { best = { y, runs }; if (want) break; }
+      }
+      if (!best || !best.runs.length) return null;
+      const r = c.getBoundingClientRect();
+      return best.runs.map(([a, b]) => ({ x: ((a + b) / 2) * r.width / W, y: best!.y * r.height / H }));
+    }, expected ?? 0).catch(() => null);
+  }
+
+  /**
+   * Clicks the n-th bar (0-based) – used for drill-down tests. Uses chartParts.bars if set;
+   * otherwise finds the bars on the <canvas> by their pixels, and only as a last resort
+   * clicks the middle of the n-th of `barCount` equal slots.
    */
   async clickBar(index: number, barCount?: number): Promise<void> {
     if (isConfigured('chartParts.bars')) {
@@ -47,6 +83,11 @@ export class ChartPanel {
     await canvas.scrollIntoViewIfNeeded();
     const box = await canvas.boundingBox();
     if (!box) throw new Error(`Chart ${this.chartKey}: canvas not visible`);
+    const bars = (await this.findBars(barCount)) ?? (barCount ? await this.findBars() : null);
+    if (bars && bars[index]) {
+      await canvas.click({ position: bars[index] });
+      return;
+    }
     const n = Math.max(1, barCount ?? 1);
     const plotLeft = box.width * 0.08, plotWidth = box.width * 0.86;    // leave room for the y-axis labels
     await canvas.click({ position: { x: plotLeft + plotWidth * (index + 0.5) / n, y: box.height * 0.78 } });

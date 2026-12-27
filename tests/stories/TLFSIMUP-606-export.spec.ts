@@ -103,8 +103,7 @@ for (const user of testUsers()) {
           if (['fetch', 'xhr'].includes(r.resourceType()) && /export|download|\.pdf|\.pptx?|render|print/i.test(r.url())) { blocked++; return route.abort('failed'); }
           return route.fallback();
         });
-        await hub.openExportMenu();
-        await hub.exportOption('pdf').click();
+        await hub.startExport('pdf');
         await page.waitForTimeout(5000);
       }, { criteria: [`${S} AC7`] });
       await steps.run('A clear error message is shown', async () => {

@@ -14,6 +14,8 @@ export interface DashboardFilters {
   asOfMonth?: string;
   fromQuarter?: string;
   toQuarter?: string;
+  /** rebate ID → name shown in the list (the export's Client Name column); the CTE list shows names, not numbers */
+  rebateNames?: Record<string, string>;
 }
 
 export class RebateHubPage extends BasePage {
@@ -78,7 +80,7 @@ export class RebateHubPage extends BasePage {
     if (await this.isNativeSelect(trigger)) return (await trigger.locator('option').allInnerTexts()).map((t) => t.trim());
     await trigger.click();
     const p = this.page;
-    const role = filter === 'rebateId' ? 'button' : 'checkbox';
+    const role = 'checkbox';
     await p.getByRole(role).locator('visible=true').first().waitFor({ timeout: 15_000 }).catch(() => undefined);
     const items = p.getByRole(role).locator('visible=true');
     const names: string[] = [];
@@ -145,38 +147,62 @@ export class RebateHubPage extends BasePage {
   }
 
   /**
-   * Rebate ID list (recording): one button per ID plus "Select All"; the box shows
-   * "All rebate IDs (6)" when everything is selected.
-   * ALL      → nothing to do if already "All rebate IDs", otherwise click Select All.
-   * Some IDs → if all are selected, click Select All once to clear, then click each ID.
-   * (Assumes Select All toggles – check the first run's screenshot.)
+   * Rebate ID list (CTE screenshots, 27 Dec 2026): "Select All" / "Clear All" links and one
+   * checkbox per rebate ID, labelled with its name. Closed, the box reads "All rebate IDs (6)".
+   * ALL      → Select All (it only selects – it does not toggle).
+   * Some IDs → Clear All, then tick each ID: by number if the label has it, else by its name
+   *            from the export (exact match, because "…//ACSF" is also the start of "…//ACSF, TERM").
+   * Afterwards the box text is checked, so a wrong selection stops the test instead of
+   * comparing the wrong numbers.
    */
-  private async pickRebateIds(ids: string[] | 'ALL'): Promise<void> {
+  private async pickRebateIds(ids: string[] | 'ALL', names: Record<string, string> = {}): Promise<void> {
     const trigger = this.loc('filters.rebateId.trigger').first();
     if (await this.isNativeSelect(trigger)) {
       if (ids === 'ALL') await trigger.selectOption({ index: 0 });
       else await trigger.selectOption(ids.map((label) => ({ label })));
       return;
     }
-    const isAll = async () => /^\s*all rebate ids/i.test(await trigger.inputValue().catch(async () => trigger.innerText()));
-    if (ids === 'ALL' && await isAll()) return;
+    const boxText = async () => ((await trigger.inputValue().catch(() => '')) || (await trigger.getAttribute('placeholder').catch(() => '')) || (await trigger.innerText().catch(() => ''))).trim();
+    const link = (key: string, re: RegExp) => (isConfigured(key) ? this.loc(key) : this.page.getByRole('button', { name: re }).or(this.page.getByRole('link', { name: re })).or(this.page.getByText(re))).locator('visible=true').first();
     await trigger.click();
-    const selectAll = isConfigured('filters.rebateId.allOption')
-      ? this.loc('filters.rebateId.allOption').locator('visible=true').first()
-      : this.optionFor('', /^\s*(select all|all rebate ids)/i, false);
     if (ids === 'ALL') {
-      await selectAll.click();
+      await link('filters.rebateId.allOption', /^\s*select all\s*$/i).click();
     } else {
-      if (await isAll()) await selectAll.click();       // clear the selection first
-      for (const id of ids) await this.optionFor('filters.rebateId.option', id, false).click();
+      await link('filters.rebateId.clearOption', /^\s*clear all\s*$/i).click();
+      for (const id of ids) {
+        const p = this.page;
+        const byId = p.getByRole('checkbox', { name: id }).or(p.getByRole('button', { name: id })).locator('visible=true').first();
+        const name = names[id];
+        const byName = name ? p.getByRole('checkbox', { name, exact: true }).or(p.getByText(name, { exact: true })).locator('visible=true').first() : undefined;
+        if (await byId.isVisible().catch(() => false)) await byId.click();
+        else if (byName && await byName.isVisible().catch(() => false)) await byName.click();
+        else throw new Error(`Rebate ID ${id}${name ? ` ("${name}")` : ''} is not in the Rebate ID list – the list shows names, so give the scenario's export (Client Name column) or check the ID`);
+      }
     }
     await this.closeList();
+    const shown = await boxText();
+    if (ids === 'ALL' && shown && !/all rebate ids/i.test(shown)) throw new Error(`Rebate ID box shows "${shown}" after Select All – expected "All rebate IDs (…)"`);
+    if (ids !== 'ALL' && /all rebate ids/i.test(shown)) throw new Error(`Rebate ID box still shows "${shown}" – the ${ids.length} rebate ID(s) were not selected`);
+  }
+
+  /** Waits until the Total invoiced tile stops changing (new data has replaced the old). */
+  private async waitForStableTiles(timeoutMs = 30_000): Promise<void> {
+    if (!isConfigured('cards.totalInvoiced.value')) return;
+    const read = () => this.loc('cards.totalInvoiced.value').first().innerText({ timeout: 5_000 }).catch(() => '');
+    const until = Date.now() + timeoutMs;
+    let last = await read();
+    while (Date.now() < until) {
+      await this.page.waitForTimeout(1_000);
+      const now = await read();
+      if (now && now === last) return;
+      last = now;
+    }
   }
 
   /** Sets the filters (only those provided) and, unless told not to, clicks Apply. Returns seconds taken after Apply. */
   async applyFilters(f: DashboardFilters, clickApply = true): Promise<number> {
     if (f.masterClient) await this.pick('masterClient', f.masterClient);
-    if (f.rebateIds) await this.pickRebateIds(f.rebateIds);
+    if (f.rebateIds) await this.pickRebateIds(f.rebateIds, f.rebateNames);
     if (f.asOfMonth) await this.pick('asOfMonth', f.asOfMonth);
     if (f.fromQuarter) await this.pick('fromQuarter', f.fromQuarter);
     if (f.toQuarter) await this.pick('toQuarter', f.toQuarter);
@@ -192,6 +218,7 @@ export class RebateHubPage extends BasePage {
       while (Date.now() < until && !sameMonth(parseAsOf(await this.dataAsOfText().catch(() => '')), wantMonth)) await this.page.waitForTimeout(250);
     }
     await this.waitForIdle();
+    await this.waitForStableTiles();
     this.tableCache.clear();
     this.currentTab = undefined;
     return (Date.now() - t) / 1000;
@@ -243,29 +270,73 @@ export class RebateHubPage extends BasePage {
     return DataTable.pick(rows, label, b.column!);
   }
 
+  /** For a "not found" table / View data value: which columns and rows the table actually has. */
+  async whatTableShows(b: UiBinding): Promise<string> {
+    if (b.type === 'text') return '';
+    try {
+      const rows = b.type === 'table' ? await this.readTable(b.table!) : await this.readViewData(b.chart!);
+      if (!rows.length) return 'the table has no rows (or no header row was recognised)';
+      const cols = Object.keys(rows[0]);
+      return `the table has columns [${cols.join(' | ')}] and rows [${rows.map((r) => r[cols[0]]).slice(0, 12).join(', ')}]`;
+    } catch (e) {
+      return `the table could not be read: ${(e as Error).message.split('\n')[0]}`;
+    }
+  }
+
   // ---------------------------------------------------------------- export & drill
-  /** The Export menu option for a format: exportMenu.pdf / .ppt, or any visible menu item / button / option named PDF or PowerPoint. */
+  /** The Export menu option for a format: exportMenu.pdf / .ppt ("Export as PDF" / "Export as PPT"), or any visible item named PDF / PowerPoint. */
   exportOption(kind: 'pdf' | 'ppt'): Locator {
-    if (isConfigured(`exportMenu.${kind}`)) return this.loc(`exportMenu.${kind}`).locator('visible=true').first();
     const name = kind === 'pdf' ? /\bpdf\b/i : /power\s*point|\bpptx?\b/i;
     const p = this.page;
-    return p.getByRole('menuitem', { name }).or(p.getByRole('menuitemradio', { name })).or(p.getByRole('option', { name }))
-      .or(p.getByRole('radio', { name })).or(p.getByRole('button', { name })).or(p.getByRole('link', { name })).locator('visible=true').first();
+    const generic = p.getByRole('menuitem', { name }).or(p.getByRole('menuitemradio', { name })).or(p.getByRole('option', { name }))
+      .or(p.getByRole('button', { name })).or(p.getByRole('link', { name }));
+    const own = isConfigured(`exportMenu.${kind}`) ? this.loc(`exportMenu.${kind}`).or(generic) : generic;
+    return own.locator('visible=true').first();
   }
 
   async openExportMenu(): Promise<void> {
     await this.loc('exportMenu.button').first().click();
   }
 
-  async export(kind: 'pdf' | 'ppt'): Promise<{ download: Download; seconds: number }> {
-    await this.openExportMenu();
+  /** The "Export dashboard as …" dialog (null if the export starts without one). */
+  private async exportDialog(): Promise<Locator | null> {
+    if (!isConfigured('exportMenu.dialogTitle')) return null;
+    const title = this.loc('exportMenu.dialogTitle').locator('visible=true').first();
+    if (!(await title.waitFor({ state: 'visible', timeout: 5_000 }).then(() => true).catch(() => false))) return null;
+    const role = this.page.getByRole('dialog').locator('visible=true').first();
+    if (await role.isVisible().catch(() => false)) return role;
+    return title.locator('xpath=ancestor::*[.//*[self::button or @role="button"][normalize-space()="Export"]][1]');
+  }
+
+  /**
+   * Export → "Export as PDF/PPT" → (dialog) choose Current tab / All tabs → Export → download.
+   * `scope` defaults to all tabs.
+   */
+  async export(kind: 'pdf' | 'ppt', scope: 'all' | 'current' = 'all'): Promise<{ download: Download; seconds: number }> {
     const t = Date.now();
-    const [download] = await Promise.all([
-      this.page.waitForEvent('download', { timeout: 120_000 }),
-      this.exportOption(kind).click(),
-    ]);
+    const downloadP = this.page.waitForEvent('download', { timeout: 180_000 });
+    downloadP.catch(() => undefined);
+    await this.startExport(kind, scope);
+    const download = await downloadP;
     await download.path();
     return { download, seconds: (Date.now() - t) / 1000 };
+  }
+
+  /** Clicks through Export → format → (dialog: scope → Export), without waiting for the file. */
+  async startExport(kind: 'pdf' | 'ppt', scope: 'all' | 'current' = 'all'): Promise<void> {
+    await this.openExportMenu();
+    await this.exportOption(kind).click();
+    const dialog = await this.exportDialog();
+    if (dialog) {
+      const radioKey = scope === 'all' ? 'exportMenu.allTabs' : 'exportMenu.currentTab';
+      const re = scope === 'all' ? /^\s*all tabs\s*$/i : /^\s*current tab\s*$/i;
+      const radio = dialog.getByRole('radio', { name: re }).or(isConfigured(radioKey) ? dialog.locator(this.selector(radioKey)) : dialog.getByText(re)).first();
+      await radio.click();
+      const confirm = dialog.getByRole('button', { name: /^\s*export\s*$/i }).first();
+      await confirm.waitFor({ state: 'visible' });
+      for (let i = 0; i < 20 && !(await confirm.isEnabled().catch(() => true)); i++) await this.page.waitForTimeout(250);
+      await confirm.click();
+    }
   }
 
   async drillIntoBar(chartKey: string, barIndex: number): Promise<number> {
@@ -273,7 +344,10 @@ export class RebateHubPage extends BasePage {
     const chart = this.chart(chartKey);
     const bars = isConfigured('chartParts.bars') ? undefined : (await this.readViewData(chartKey)).filter((r) => !/^total$/i.test(Object.values(r)[0] ?? '')).length;
     await chart.clickBar(barIndex, bars);
-    await this.loc('drill.title').first().waitFor({ state: 'visible' });
+    // CTE opens the drill-down as its own page (#/…/drill/…); wait for that or the title
+    const url = isConfigured('drill.urlPattern') ? this.page.waitForURL((u) => u.toString().includes(selectorFor('drill.urlPattern')), { timeout: 60_000 }) : Promise.reject(new Error('no url'));
+    await Promise.any([url, this.loc('drill.title').first().waitFor({ state: 'visible', timeout: 60_000 })]);
+    await this.loc('drill.title').first().waitFor({ state: 'visible', timeout: 60_000 });
     await this.waitForIdle();
     return (Date.now() - t) / 1000;
   }

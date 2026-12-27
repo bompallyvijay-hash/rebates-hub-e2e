@@ -11,10 +11,18 @@ export class DataTable {
     return new DataTable(page, page.locator(selectorFor(`tables.${tableKey}.root`)).first());
   }
 
+  /** true when the header came from the first row (no <thead>/columnheader) – that row is then skipped */
+  private headerFromFirstRow = false;
+
   async headers(): Promise<string[]> {
     await this.root.waitFor({ state: 'visible' });
-    const cells = this.root.locator(selectorFor('tableParts.headerCells'));
-    return (await cells.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+    const clean = (a: string[]) => a.map((t) => t.replace(/\s+/g, ' ').trim());
+    const cells = clean(await this.root.locator(selectorFor('tableParts.headerCells')).allInnerTexts());
+    if (cells.some(Boolean)) return cells;
+    // no <thead>: use the cells of the first row (th or td) as the header
+    const first = clean(await this.root.locator('tr, [role="row"]').first().locator('th, td, [role="columnheader"], [role="cell"]').allInnerTexts());
+    this.headerFromFirstRow = first.some(Boolean);
+    return first;
   }
 
   /** All rows of the current page; follows pagination when `allPages` is true. */
@@ -22,9 +30,9 @@ export class DataTable {
     const headers = await this.headers();
     const out: TableRow[] = [];
     for (let page = 0; page < 50; page++) {
-      const rows = this.root.locator(selectorFor('tableParts.rows'));
+      const rows = this.headerFromFirstRow ? this.root.locator('tr, [role="row"]') : this.root.locator(selectorFor('tableParts.rows'));
       const n = await rows.count();
-      for (let i = 0; i < n; i++) {
+      for (let i = this.headerFromFirstRow ? 1 : 0; i < n; i++) {
         const cells = (await rows.nth(i).locator(selectorFor('tableParts.cells')).allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
         if (!cells.length || cells.every((c) => c === '')) continue;
         const rec: TableRow = {};

@@ -89,10 +89,17 @@ export const L = {
    */
   filters: {
     masterClient: { trigger: 'role=textbox[name=/^\\s*master client\\s*$/i]', option: 'role=checkbox[name="{text}"]' },   // option text e.g. "SHARP HEALTH PLAN (2672181…)" – matched by the start
+    /**
+     * CTE screenshots (27 Dec 2026): the list shows "Options (6)", the links "Select All" and
+     * "Clear All", and one checkbox per rebate ID labelled with its NAME
+     * ("CENTRAL STATES HEALTH FUND //ACSF") – the number is not shown. Closed, the box reads
+     * "All rebate IDs (6)". Rebate IDs are matched by number, or by the Client Name column of the export.
+     */
     rebateId: {
       trigger: 'role=textbox[name=/^\\s*rebate id\\s*$/i]',
-      option: 'role=button[name="{text}"]',            // one button per rebate ID, e.g. "00120940"
-      allOption: 'role=button[name=/^\\s*select all\\s*$/i]',
+      option: 'role=checkbox[name="{text}"]',
+      allOption: 'text=/^\\s*Select All\\s*$/',
+      clearOption: 'text=/^\\s*Clear All\\s*$/',
       selectedLabel: 'role=textbox[name=/^\\s*rebate id\\s*$/i]',
     },
     asOfMonth: { trigger: 'role=textbox[name=/^\\s*as-of month\\s*$/i]', option: 'role=checkbox[name="{text}"]' },
@@ -175,6 +182,7 @@ export const L = {
     paymentEvent: { root: tableAfter('This payment event') },
     statementByQuarter: { root: tableAfter('Statement by quarter') },
     drillStatementByRebateId: { root: TODO('Drill-down – Statement detail by rebate ID table') },
+    drillInvoiceDetail: { root: tableAfter('Invoice detail by rebate ID') },    // from screenshot: Rebate ID | Original | Adjustments | Adj. % | Adjusted | Share of quarter | vs. PQ | vs. PY
   },
 
   /** Generic table parts (relative to a table root). Defaults work for <table>. */
@@ -189,7 +197,9 @@ export const L = {
 
   drill: {
     title: 'text=/^\\s*\\d{4}Q[1-4] (Invoiced|Collected|Paid|Guarantee|Rebate guarantee)/i',   // e.g. "2026Q1 Collected" (recording showed "Loading 2026Q1 Collected…")
-    subtitle: TODO('Drill-down subtitle (e.g. "10 rebate IDs")'),
+    subtitle: 'text=/^\\s*\\d+ rebate IDs?\\s*$/i',     // from screenshot: "6 rebate IDs"
+    /** CTE: the drill-down is its own page – #/rebate-dashboard/drill/rcp_…?title=2026Q2%20Invoiced */
+    urlPattern: '/drill/',
     back: 'role=button[name=/^\\s*close\\s*$/i]',           // from the recording
     amountDue: TODO('Drill – Amount due tile value'),
     earlierPayments: TODO('Drill – Earlier payments tile value'),
@@ -198,10 +208,18 @@ export const L = {
     guarantee: TODO('Drill – Guarantee tile value'),
   },
 
+  /**
+   * From screenshots: Export → "Export as PDF" / "Export as PPT" → a dialog "Export dashboard as PDF"
+   * with radios "Current tab" / "All tabs" and the buttons Close / Export (Export is disabled until
+   * a radio is chosen).
+   */
   exportMenu: {
-    button: 'role=button[name="Export"s]',             // from screenshot
-    pdf: TODO('Export – PDF option'),
-    ppt: TODO('Export – PowerPoint option'),
+    button: 'role=button[name="Export"s]',
+    pdf: 'text=/^\\s*Export as PDF\\s*$/i',
+    ppt: 'text=/^\\s*Export as (PPT|PowerPoint)\\s*$/i',
+    dialogTitle: 'text=/^\\s*Export dashboard as/i',
+    currentTab: 'text=/^\\s*Current tab\\s*$/i',
+    allTabs: 'text=/^\\s*All tabs\\s*$/i',
   },
 } as const;
 

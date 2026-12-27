@@ -23,7 +23,9 @@ const CLIENTS = ['CENTRAL STATES H&W FU (1008822)', 'HUNTINGTON INGALLS INDUSTRI
 /** like CTE: the external test user is mapped to three clients; the internal user also sees a fourth */
 export const EXTERNAL_CLIENTS = CLIENTS.slice(0, 3);
 const TABS = ['Overview', 'Invoiced', 'Rebate Guarantee', 'Collected', 'Paid'];
-const QUARTERS = Array.from({ length: 17 }, (_, i) => { const idx = 2022 * 4 + 3 + i; return `Q${(idx % 4) + 1} ${Math.floor(idx / 4)}`; }); // Q4 2022 … Q4 2026
+const QUARTERS = Array.from({ length: 17 }, (_, i) => { const idx = 2026 * 4 + 2 - i; return `Q${(idx % 4) + 1} ${Math.floor(idx / 4)}`; }); // Q3 2026 … Q3 2022, newest first like CTE (as of Nov 2026)
+/** like CTE: the Rebate ID list shows names, not numbers */
+const REBATES: [string, string][] = [['132681', 'CENTRAL STATES HEALTH FUND //ACSF, TERM'], ['131054', 'CENTRAL STATES HEALTH FUND //ACSF'], ['107879', 'CENTRAL STATES HEALTH FUND //PA ACSF']];
 const BARS = [['2026Q1', 108104829.22], ['2026Q2', 112810580.82], ['2026Q3', 112214701.79]] as const;
 const money = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -122,10 +124,11 @@ export function dashboardHtml(b2cOrigin: string): string {
 <p>All fields are required. Make your selections, then choose Apply.</p>
 <label for="mc">Master client</label><input id="mc" readonly value="">
 <div id="mcList" class="hidden list"></div>
-<label for="rid">Rebate ID</label><input id="rid" readonly value="All rebate IDs (6)">
-<div id="ridList" class="hidden list"><button id="selAll">Select All</button><button class="rid">00120940</button><button class="rid">131054</button></div>
-<label for="asof">As-of month</label><input id="asof" readonly value="Oct 2026">
-${list('asofList', ['Oct 2026', 'Nov 2026'])}
+<label for="rid">Rebate ID</label><input id="rid" readonly value="All rebate IDs (3)">
+<div id="ridList" class="hidden list"><div>Options (3) <a href="#" id="selAll">Select All</a> <a href="#" id="clrAll">Clear All</a></div>
+  ${REBATES.map(([id, n]) => `<label><input type="checkbox" class="rid" data-id="${id}" checked>${n}</label>`).join('')}</div>
+<label for="asof">As-of month</label><input id="asof" readonly value="Aug 2026">
+${list('asofList', ['Nov 2026', 'Aug 2026'])}
 <label for="from">From (Quarter)</label><input id="from" readonly value="Q4 2025">
 ${list('fromList', QUARTERS)}
 <label for="to">To (Quarter)</label><input id="to" readonly value="Q2 2026">
@@ -135,7 +138,10 @@ ${list('toList', QUARTERS)}
 <div id="data" class="hidden">
   <h2>Rebates hub</h2> <span id="asofText"></span>
   <button id="exportBtn" aria-haspopup="menu">Export</button>
-  <div id="exportMenu" role="menu" class="hidden"><button role="menuitem" data-f="pdf">PDF</button><button role="menuitem" data-f="ppt">PowerPoint</button></div>
+  <div id="exportMenu" class="hidden"><div class="xi" data-f="pdf">Export as PDF</div><div class="xi" data-f="ppt">Export as PPT</div></div>
+  <div id="xDialog" class="hidden"><h2 id="xTitle"></h2><b>Export the following:</b><p>Note: Drill down pages will not be included in the export</p>
+    <label><input type="radio" name="xs" value="current">Current tab</label><label><input type="radio" name="xs" value="all">All tabs</label>
+    <button id="xClose">Close</button><button id="xGo" disabled>Export</button></div>
   <div role="tablist">${TABS.map((t, i) => `<button role="tab" data-tab="${i}" aria-selected="${i === 0}">${t}</button>`).join('')}</div>
   <div class="tile" role="button" tabindex="0" data-tab="1" aria-pressed="false"><h3>Total invoiced</h3><div id="tiv">$333M</div>
     <div><span>Rebate IDs</span><span>6</span></div><div><span>Net adjustments</span><span>-$5.22M</span></div><div><span>Average per quarter</span><span>$111M</span></div></div>
@@ -162,7 +168,7 @@ ${list('toList', QUARTERS)}
     <section class="widget"><h3>Over/under on collections</h3><p>Pending</p><p class="sub">No governed definition yet – waiting for the BI team (metrics catalog).</p></section></div>
   <div data-panel="4" class="hidden"><section class="widget"><h3>Paid ahead of collections</h3><p>Pending</p><p class="sub">No governed definition yet – waiting for the BI team (metrics catalog).</p></section></div>
 </div>
-<div id="drill" class="hidden" role="dialog" aria-label="Drill-down"><h2 id="drillTitle"></h2><table id="drillTable"><thead><tr><th>Rebate ID</th><th>Invoiced</th></tr></thead><tbody></tbody></table><button id="drillClose">Close</button></div>
+<div id="drill" class="hidden" role="dialog" aria-label="Drill-down"><h2 id="drillTitle"></h2><p id="drillSub"></p><h3>Invoice detail by rebate ID</h3><table id="drillTable"><thead><tr><th>Rebate ID</th><th>Original</th><th>Adjustments</th><th>Adjusted</th></tr></thead><tbody></tbody></table><button id="drillClose">Close</button></div>
 </main>
 </div>
 <script>
@@ -184,11 +190,14 @@ ${list('toList', QUARTERS)}
     document.getElementById(l).querySelectorAll('input[type=checkbox]').forEach(cb => cb.onchange = () => { document.getElementById(i).value = cb.dataset.v; });
   }
   [['rid','ridList'],['asof','asofList'],['from','fromList'],['to','toList']].forEach(([i,l]) => wireList(i, l));
-  let selected = new Set(['00120940','131054']);
-  const showRid = () => rid.value = selected.size === 2 ? 'All rebate IDs (6)' : selected.size ? [...selected].join(', ') : 'Select rebate IDs';
-  selAll.onclick = () => { selected = selected.size === 2 ? new Set() : new Set(['00120940','131054']); showRid(); };
-  document.querySelectorAll('.rid').forEach(b => b.onclick = () => { selected.has(b.textContent) ? selected.delete(b.textContent) : selected.add(b.textContent); showRid(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { hideAll(); exportMenu.classList.add('hidden'); } });
+  // like CTE: Select All only selects, Clear All only clears; the box shows "All rebate IDs (3)" or the count
+  const boxes = [...document.querySelectorAll('.rid')];
+  const selectedIds = () => boxes.filter(b => b.checked).map(b => b.dataset.id);
+  const showRid = () => { const n = selectedIds().length; rid.value = n === boxes.length ? 'All rebate IDs (' + n + ')' : n ? n + ' rebate IDs' : ''; };
+  selAll.onclick = (e) => { e.preventDefault(); boxes.forEach(b => b.checked = true); showRid(); };
+  clrAll.onclick = (e) => { e.preventDefault(); boxes.forEach(b => b.checked = false); showRid(); };
+  boxes.forEach(b => b.onchange = showRid);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { hideAll(); exportMenu.classList.add('hidden'); xDialog.classList.add('hidden'); } });
   document.addEventListener('click', hideAll);
 
   // tabs and tiles (TLFSIMUP-234)
@@ -208,7 +217,7 @@ ${list('toList', QUARTERS)}
       if (!r.ok) throw new Error('HTTP ' + r.status);
       await new Promise(r => setTimeout(r, 300));
       asofText.textContent = 'Data as of ' + asof.value;
-      tiv.textContent = asof.value === 'Oct 2026' ? '$320M' : '$333M';
+      tiv.textContent = asof.value === 'Aug 2026' ? '$320M' : '$333M';
       data.classList.remove('hidden');
     } catch (e) {
       data.classList.add('hidden');
@@ -219,35 +228,59 @@ ${list('toList', QUARTERS)}
 
   // export (TLFSIMUP-606)
   exportBtn.onclick = (e) => { e.stopPropagation(); exportMenu.classList.toggle('hidden'); };
-  exportMenu.querySelectorAll('[role=menuitem]').forEach(b => b.onclick = async () => {
+  let xFormat = 'pdf';
+  exportMenu.querySelectorAll('.xi').forEach(b => b.onclick = () => {
     exportMenu.classList.add('hidden');
-    const qs = new URLSearchParams({ format: b.dataset.f, client: mc.value.replace(/\\s*\\(.*$/, ''), asof: asof.value, from: from.value, to: to.value });
+    xFormat = b.dataset.f;
+    xTitle.textContent = 'Export dashboard as ' + (xFormat === 'pdf' ? 'PDF' : 'PPT');
+    document.querySelectorAll('input[name=xs]').forEach(r => r.checked = false);
+    xGo.disabled = true;
+    xDialog.classList.remove('hidden');
+  });
+  document.querySelectorAll('input[name=xs]').forEach(r => r.onchange = () => { xGo.disabled = false; });
+  xClose.onclick = () => xDialog.classList.add('hidden');
+  xGo.onclick = async () => {
+    xDialog.classList.add('hidden');
+    const qs = new URLSearchParams({ format: xFormat, client: mc.value.replace(/\\s*\\(.*$/, ''), asof: asof.value, from: from.value, to: to.value });
     try {
       const r = await fetch('/api/export?' + qs);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const blob = await r.blob();
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'Rebates-hub.' + (b.dataset.f === 'pdf' ? 'pdf' : 'pptx');
+      a.href = URL.createObjectURL(blob); a.download = 'Rebates-hub.' + (xFormat === 'pdf' ? 'pdf' : 'pptx');
       document.body.appendChild(a); a.click(); a.remove();
     } catch (e) {
       err.textContent = 'Export could not be completed. Please try again.';
       err.classList.remove('hidden');
     }
-  });
+  };
 
-  // canvas chart: 3 equal slots; a click opens the quarter's drill-down (TLFSIMUP-224)
+  // canvas chart drawn like CTE: bars NOT in equal slots, a line across them; a click on a bar opens its drill-down (TLFSIMUP-224)
   const BARS = ${JSON.stringify(BARS)};
+  const RECTS = [[0.17, 0.045], [0.47, 0.045], [0.77, 0.045]].map(([cx, w], i) => ({ x: (cx - w / 2) * 900, w: w * 900, y: 300 - 30 - BARS[i][1] / 1e6 * 1.2, h: BARS[i][1] / 1e6 * 1.2 }));
+  (() => {
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 900, 300);
+    ctx.strokeStyle = '#ddd'; for (let y = 40; y < 280; y += 40) { ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(880, y); ctx.stroke(); }
+    ctx.fillStyle = '#1f5e6e'; RECTS.forEach(r => ctx.fillRect(r.x, r.y, r.w, r.h));
+    ctx.strokeStyle = '#4fd1b5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(150, 220); ctx.lineTo(430, 225); ctx.lineTo(700, 120); ctx.stroke();
+    ctx.fillStyle = '#333'; ctx.font = '11px sans-serif'; BARS.forEach(([q], i) => ctx.fillText(q, RECTS[i].x, 290));
+  })();
   cv.onclick = (e) => {
-    const r = cv.getBoundingClientRect(); const x = (e.clientX - r.left - r.width * 0.08) / (r.width * 0.86);
-    if (x < 0 || x >= 1) return;
-    const [q, v] = BARS[Math.floor(x * 3)];
+    const r = cv.getBoundingClientRect(); const x = (e.clientX - r.left) * 900 / r.width, y = (e.clientY - r.top) * 300 / r.height;
+    const i = RECTS.findIndex(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+    if (i < 0) return;
+    const [q, v] = BARS[i];
     drillTitle.textContent = q + ' Invoiced';
+    drillSub.textContent = '3 rebate IDs';
     const parts = [['132681', Math.round(v * 0.7 * 100) / 100], ['131054', Math.round(v * 0.25 * 100) / 100]];
     parts.push(['131320', Math.round((v - parts[0][1] - parts[1][1]) * 100) / 100]);
-    drillTable.tBodies[0].innerHTML = parts.map(([id, n]) => '<tr><td>' + id + ' · CENTRAL STATES HEALTH</td><td>$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td></tr>').join('');
+    const m = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    drillTable.tBodies[0].innerHTML = parts.map(([id, n]) => '<tr><td>' + id + ' · CENTRAL STATES HEALTH</td><td>' + m(n * 1.02) + '</td><td>(' + m(n * 0.02) + ')</td><td>' + m(n) + '</td></tr>').join('')
+      + '<tr><td>Total</td><td>' + m(v * 1.02) + '</td><td>(' + m(v * 0.02) + ')</td><td>' + m(v) + '</td></tr>';
     drill.classList.remove('hidden');
   };
   document.getElementById('drillClose').onclick = () => drill.classList.add('hidden');
-  window.__state = () => ({ rid: rid.value, selected: [...selected] });
+  window.__state = () => ({ rid: rid.value, selected: selectedIds() });
 </script>`;
 }
